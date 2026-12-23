@@ -1,10 +1,3 @@
-# Msik installer for Windows. No extra rights needed.
-#
-#   irm https://bot.labtoso.de/install.ps1 | iex
-#
-# Installs (or updates) the bot to %LOCALAPPDATA%\Msik with its own portable Node.js,
-# asks for the bot token, opens the invite link, adds Start menu, desktop and autostart
-# shortcuts and starts the bot. Run it again to update; settings are kept.
 param(
   [string]$Token = $env:MSIK_TOKEN,
   [string]$SpotifyId = $env:MSIK_SPOTIFY_ID,
@@ -28,12 +21,10 @@ Write-Host ''
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 $envFile = Join-Path $Dir '.env'
 
-# ---------- stop a running instance ----------
 Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -like "$Dir*" } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
-# ---------- token ----------
 $haveToken = (Test-Path $envFile) -and (Select-String -Path $envFile -Pattern '^DISCORD_TOKEN=.+' -Quiet)
 $appId = $null
 $botName = $null
@@ -61,7 +52,6 @@ while ($true) {
   }
 }
 
-# ---------- Node.js (portable) ----------
 $nodeDir = Join-Path $Dir 'node'
 $node = Join-Path $nodeDir 'node.exe'
 if (-not (Test-Path $node)) {
@@ -76,7 +66,6 @@ if (-not (Test-Path $node)) {
   Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# ---------- bot files ----------
 Say 'Downloading Msik'
 $zip = Join-Path $env:TEMP 'msik.zip'
 Invoke-WebRequest 'https://github.com/Labtoso/Bots/archive/refs/heads/Msik.zip' -OutFile $zip -UseBasicParsing
@@ -93,7 +82,6 @@ Push-Location $Dir
 if ($LASTEXITCODE -ne 0) { Pop-Location; Fail 'npm install failed.' }
 Pop-Location
 
-# ---------- settings ----------
 if (-not (Test-Path $envFile)) { Copy-Item (Join-Path $Dir '.env.example') $envFile }
 $lines = New-Object System.Collections.Generic.List[string]
 foreach ($l in @(Get-Content $envFile)) { $lines.Add(($l -replace '^\uFEFF', '')) }
@@ -119,7 +107,6 @@ if ($SpotifySecret) { Set-Env 'SPOTIFY_CLIENT_SECRET' $SpotifySecret }
 if (-not (Get-Env 'BACKEND_NAME')) { Set-Env 'BACKEND_NAME' $env:COMPUTERNAME }
 [IO.File]::WriteAllLines($envFile, $lines)
 
-# ---------- launcher + shortcuts ----------
 $launcher = Join-Path $Dir 'Msik.cmd'
 @"
 @echo off
@@ -158,7 +145,6 @@ if (-not $NoShortcuts) {
   Say 'Shortcuts created (Start menu, desktop, autostart)'
 }
 
-# ---------- invite ----------
 if ($appId) {
   $invite = "https://discord.com/oauth2/authorize?client_id=$appId&scope=bot+applications.commands&permissions=8"
   Say 'Opening the invite link, pick your server there'

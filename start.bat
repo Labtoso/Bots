@@ -1,5 +1,4 @@
 @echo off
-rem Starts the Msik music bot on Windows.
 setlocal
 cd /d "%~dp0"
 title Msik

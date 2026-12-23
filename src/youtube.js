@@ -1,10 +1,5 @@
 import crypto from 'node:crypto';
 
-/*
- * Fast YouTube search through YouTube's own web API (the one youtube.com uses).
- * One HTTPS request instead of starting yt-dlp, so results arrive in a few hundred ms.
- * The caller falls back to yt-dlp when this fails.
- */
 
 const ENDPOINT = 'https://www.youtube.com/youtubei/v1/search?prettyPrint=false';
 const CLIENT = { clientName: 'WEB', clientVersion: '2.20251105.01.00', hl: 'de', gl: 'DE' };
@@ -34,7 +29,6 @@ function biggest(list) {
   return u.startsWith('//') ? `https:${u}` : u;
 }
 
-/** Visits every object in a JSON tree. */
 function walk(node, fn, depth = 0) {
   if (!node || typeof node !== 'object' || depth > 40) return;
   if (Array.isArray(node)) { for (const n of node) walk(n, fn, depth + 1); return; }
@@ -102,7 +96,6 @@ function fromLockup(l) {
   };
 }
 
-/** Pulls videos and playlists out of a youtubei search response. */
 export function parseSearch(json) {
   const videos = [];
   const playlists = [];
@@ -121,7 +114,7 @@ export function parseSearch(json) {
       if (!seen.has(l.contentId)) { seen.add(l.contentId); playlists.push(fromLockup(l)); }
       return false;
     }
-    if (o.reelShelfRenderer || o.shortsLockupViewModel) return false; // skip Shorts
+    if (o.reelShelfRenderer || o.shortsLockupViewModel) return false;
     return true;
   });
   return { videos, playlists: playlists.filter((p) => p.title) };
@@ -144,7 +137,6 @@ async function request(query, params, timeoutMs) {
   return parseSearch(await res.json());
 }
 
-/** Videos plus matching playlists, both requests in parallel. */
 export async function ytSearch(query, { limit = 8, playlists = 3, timeoutMs = 6000 } = {}) {
   const [v, p] = await Promise.allSettled([
     request(query, FILTER.videos, timeoutMs),

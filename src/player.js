@@ -11,33 +11,27 @@ import { forgetStream, prefetchStream, runYtdlp, streamInfo, toTrack } from './r
 
 export const FILTERS = {
   none: null,
-  bassboost: 'bass=g=8:f=110,volume=-5dB', // fixed headroom instead of a normaliser, so nothing pumps
+  bassboost: 'bass=g=8:f=110,volume=-5dB',
   nightcore: 'asetrate=48000*1.25,aresample=48000,atempo=1.0',
   vaporwave: 'asetrate=48000*0.8,aresample=48000',
   '8d': 'apulsator=hz=0.08',
   karaoke: 'stereotools=mlev=0.03',
-  // heavily overdriven on purpose; the limiter keeps it from clipping into silence
   earrape: 'bass=g=30:f=80,treble=g=12,volume=45dB,acrusher=bits=2:mode=log:aa=0:mix=1,volume=12dB,alimiter=limit=0.99:level=disabled',
   earrapeold: 'bass=g=15:f=90,volume=20dB,acrusher=bits=6:mode=log:aa=1:mix=0.6,alimiter=limit=0.9:level=disabled',
-  // real hall: the song is convolved with a smooth, decaying noise tail (about 2 s), so there are no
-  // separate repeats that sound like a second copy; the dry sound stays untouched and on time
   reverb: 'asplit[dry][src];'
     + "aevalsrc='(random(0)*2-1)*exp(-t*3.2)*0.02|(random(1)*2-1)*exp(-t*3.2)*0.02':s=48000:d=1.6,"
     + 'highpass=f=180,lowpass=f=5500[ir];'
     + '[src][ir]afir=@NOGAIN@:minp=256:maxp=8192[wet];'
     + "[dry][wet]amix=inputs=2:weights='1 0.5':normalize=0,volume=-2dB,alimiter=limit=0.95:level=disabled",
-  // extreme highs: strong treble shelf plus presence, the limiter keeps it from clipping
   treble: 'treble=g=20:f=3500:t=s:w=0.6,equalizer=f=9000:t=q:w=1.2:g=10,volume=-10dB,alimiter=limit=0.95:level=disabled',
 };
-/* afir switches off its own gain with gtype=none up to ffmpeg 6 and with irnorm=-1 from ffmpeg 7 on.
-   Asked once, so the reverb works with whichever ffmpeg is installed. */
 let noGain = null;
 function filterGraph(name) {
   const af = FILTERS[name];
   if (!af || !af.includes('@NOGAIN@')) return af;
   if (noGain === null) {
     let help = '';
-    try { help = spawnSync(bins.ffmpeg, ['-hide_banner', '-h', 'filter=afir'], { encoding: 'utf8', windowsHide: true, timeout: 5000 }).stdout || ''; } catch { /* ignore */ }
+    try { help = spawnSync(bins.ffmpeg, ['-hide_banner', '-h', 'filter=afir'], { encoding: 'utf8', windowsHide: true, timeout: 5000 }).stdout || ''; } catch { }
     noGain = /\bgtype\b/.test(help) ? 'gtype=none' : 'irnorm=-1';
   }
   return af.replace('@NOGAIN@', noGain);
@@ -59,7 +53,7 @@ export class GuildPlayer extends EventEmitter {
     this.filter = 'none';
     this.rev = 0;
     this.autoplay = false;
-    this.channel = null; // { id, name }
+    this.channel = null;
     this.error = null;
     this.playId = 0;
     this.seekBase = 0;
@@ -68,7 +62,7 @@ export class GuildPlayer extends EventEmitter {
     this.loading = false;
     this.idleTimer = null;
     this.failures = 0;
-    this.activity = []; // who did what, newest last
+    this.activity = [];
 
     this.audio = createAudioPlayer({ behaviors: { noSubscriber: NoSubscriberBehavior.Play } });
     this.audio.on('stateChange', (oldS, newS) => {
@@ -125,11 +119,9 @@ export class GuildPlayer extends EventEmitter {
     };
   }
 
-  /** Records who did what, shown in the dashboard's activity list. */
   logActivity(who, action, detail = null) {
     if (!who || who.hidden) return;
     const last = this.activity.at(-1);
-    // dragging the volume slider would otherwise fill the list
     if (last && last.action === action && ['volume', 'seek'].includes(action) && last.name === who.name && Date.now() - last.at < 8000) {
       last.detail = detail; last.at = Date.now();
     } else {
@@ -139,7 +131,6 @@ export class GuildPlayer extends EventEmitter {
     this.changed();
   }
 
-  /** Joins a voice channel: the chosen one (dashboard setting) or the one the user is in. */
   async ensureVoice(member, channelId = null) {
     if (this.channel) return;
     if (this.joining) { await this.joining; return; }
@@ -153,13 +144,11 @@ export class GuildPlayer extends EventEmitter {
     } finally {
       this.joining = null;
     }
-    // "Trennen" was pressed while joining: leave right away instead of staying in the channel
     if (gen !== this.voiceGen) { this.disconnectFn?.(); return; }
     this.channel = channel;
     this.changed();
   }
 
-  /** Starts joining without waiting; playback waits for it before sending audio. */
   startVoice(member, channelId = null) {
     if (this.channel || this.joining) return;
     if (!(channelId || member?.voiceChannelId)) throw new Error('NOT_IN_VOICE');
@@ -170,7 +159,6 @@ export class GuildPlayer extends EventEmitter {
     }));
   }
 
-  /** Joins or moves to a specific channel right away. */
   async moveTo(channelId) {
     if (!channelId) throw new Error('NO_CHANNEL');
     if (this.channel?.id === channelId) return;
@@ -183,9 +171,7 @@ export class GuildPlayer extends EventEmitter {
     const list = tracks.slice(0, Math.max(0, room));
     if (next || now) this.queue.unshift(...list);
     else this.queue.push(...list);
-    // play now: the current song goes to the history, the rest of the queue stays
     if (now && (this.current || this.loading)) { this.skip(); return list.length; }
-    // do not wait for the stream: the dashboard gets an answer at once, playback follows
     if (!this.current && !this.loading) this.#run(this.#advance({}));
     else { this.changed(); this.#prefetchNext(); }
     return list.length;
@@ -197,7 +183,6 @@ export class GuildPlayer extends EventEmitter {
 
   #prefetchNext() {
     if (this.loop === 'track') return;
-    // the next two songs, quietly in the background (there is a whole song's time for it)
     for (const t of this.queue.slice(0, 2).reverse()) prefetchStream(t);
   }
 
@@ -210,13 +195,11 @@ export class GuildPlayer extends EventEmitter {
     this.error = null;
     this.changed();
     try {
-      // stream lookup and voice join run at the same time
       const [info] = await Promise.all([streamInfo(track), this.joining?.catch(() => null)]);
       if (id !== this.playId) return;
       const args = ['-hide_banner', '-loglevel', 'error', '-threads', '1'];
       if (/^https?:/.test(info.url)) {
         args.push('-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5');
-        // start sending sound as soon as possible instead of analysing the stream first
         args.push('-fflags', '+nobuffer', '-probesize', '256k', '-analyzeduration', '0');
         const headers = Object.entries(info.headers).map(([k, v]) => `${k}: ${v}\r\n`).join('');
         if (headers) args.push('-headers', headers);
@@ -228,7 +211,6 @@ export class GuildPlayer extends EventEmitter {
       ff.stderr.on('data', (d) => {
         const msg = String(d).trim();
         log.warn('ffmpeg:', msg);
-        // stream link expired or was refused: fetch a fresh one once and continue at the same spot
         if (/403|410|Forbidden/i.test(msg) && id === this.playId && !track.retried) {
           track.retried = true;
           forgetStream(track);
@@ -239,8 +221,6 @@ export class GuildPlayer extends EventEmitter {
       ff.on('error', (e) => log.error('ffmpeg start:', e.message));
       ff.stdout.on('error', () => {});
       this.ffmpeg = ff;
-      // ~20 s read-ahead buffer: short network hiccups no longer cause jumps or gaps.
-      // It holds the plain sound; the effect is applied after it, so switching effects is instant.
       const buffer = new PassThrough({ highWaterMark: 4 * 1024 * 1024 });
       ff.stdout.pipe(buffer);
       const output = new PassThrough({ highWaterMark: 32 * 1024 });
@@ -265,7 +245,6 @@ export class GuildPlayer extends EventEmitter {
       this.error = `${track.title}: ${err.message}`;
       this.history.push(track);
       this.current = null;
-      // after several failures in a row stop, instead of emptying the whole queue
       if (++this.failures >= 3) {
         this.failures = 0;
         this.playId++;
@@ -278,17 +257,14 @@ export class GuildPlayer extends EventEmitter {
 
   #killFfmpeg() {
     if (this.ffmpeg) {
-      try { this.ffmpeg.kill('SIGKILL'); } catch { /* ignore */ }
+      try { this.ffmpeg.kill('SIGKILL'); } catch { }
       this.ffmpeg = null;
     }
-    if (this.chain?.fx) { try { this.chain.fx.kill('SIGKILL'); } catch { /* ignore */ } }
+    if (this.chain?.fx) { try { this.chain.fx.kill('SIGKILL'); } catch { } }
     if (this.chain?.timer) clearInterval(this.chain.timer);
     this.chain = null;
   }
 
-  /* Moves the buffered sound to the output, through the current effect if there is one. Only a
-     little (about 0.1 s) is ever inside the effect ffmpeg, so switching effects is instant and
-     loses almost nothing. */
   #applyEffect() {
     const c = this.chain;
     if (!c) return;
@@ -298,10 +274,9 @@ export class GuildPlayer extends EventEmitter {
       const pump = () => this.#pump(c);
       c.buffer.on('readable', pump);
       c.buffer.once('end', () => { c.ended = true; this.#finish(c); });
-      // the audio player reads the output in real time; top it up every 40 ms
       c.timer = setInterval(pump, 40);
     }
-    if (c.fx) { const old = c.fx; c.fx = null; old.stdout.removeAllListeners('data'); try { old.kill('SIGKILL'); } catch { /* ignore */ } }
+    if (c.fx) { const old = c.fx; c.fx = null; old.stdout.removeAllListeners('data'); try { old.kill('SIGKILL'); } catch { } }
     c.inflight = 0;
     const af = filterGraph(this.filter);
     if (af) {
@@ -310,7 +285,7 @@ export class GuildPlayer extends EventEmitter {
         '-f', 's16le', '-ar', '48000', '-ac', '2', '-i', 'pipe:0',
         '-af', af, '-f', 's16le', '-ar', '48000', '-ac', '2', '-flush_packets', '1', 'pipe:1',
       ], { windowsHide: true });
-      const ratio = SPEED[this.filter] || 1; // bytes out x ratio = bytes in
+      const ratio = SPEED[this.filter] || 1;
       fx.on('error', (e) => log.error('ffmpeg Effekt:', e.message));
       fx.stdin.on('error', () => {});
       fx.stdout.on('error', () => {});
@@ -323,15 +298,14 @@ export class GuildPlayer extends EventEmitter {
       fx.stdout.once('end', () => { if (c.fx === fx && c.ended) c.output.end(); });
       c.fx = fx;
     }
-    // switched right at the end of the song: close the new path too, so the song still ends
     if (c.closing) { c.closing = false; this.#finish(c); }
     this.#pump(c);
   }
 
   #pump(c) {
     if (this.chain !== c) return;
-    const LIMIT = 32 * 1024; // ~0.17 s of sound inside the effect
-    const OUT_MAX = 48 * 1024; // ~0.25 s ready for the audio player
+    const LIMIT = 32 * 1024;
+    const OUT_MAX = 48 * 1024;
     while (c.output.readableLength + c.output.writableLength < OUT_MAX && (!c.fx || c.inflight < LIMIT)) {
       const n = Math.min(4096, c.buffer.readableLength);
       const chunk = n ? c.buffer.read(n) : null;
@@ -385,11 +359,9 @@ export class GuildPlayer extends EventEmitter {
     }
   }
 
-  /* ---------- controls ---------- */
   pause() { this.audio.pause(); this.changed(); }
   resume() { this.audio.unpause(); this.changed(); }
   toggle() { return this.paused ? this.resume() : this.pause(); }
-  // skip, previous, jump and seek answer at once; the new track follows via the live updates
   skip() { this.playId++; this.#run(this.#advance({ finished: false })); }
 
   previous() {
@@ -423,7 +395,6 @@ export class GuildPlayer extends EventEmitter {
   async setFilter(name) {
     if (!(name in FILTERS)) throw new Error('Unbekannter Filter');
     if (this.resource) {
-      // keep the position right when the speed changes (nightcore/vaporwave)
       this.seekBase = this.position;
       this.playbackOffset = this.resource.playbackDuration;
     }

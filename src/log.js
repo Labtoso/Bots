@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Also writes to logs/msik.log, so problems can be looked up after the fact.
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'logs');
 const file = path.join(dir, 'msik.log');
 let ok = !process.env.NO_LOG_FILE;

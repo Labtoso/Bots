@@ -1,5 +1,3 @@
-# Removes Msik from this PC (files, shortcuts, autostart).
-#   irm https://bot.labtoso.de/uninstall.ps1 | iex
 $ErrorActionPreference = 'SilentlyContinue'
 $Dir = Join-Path $env:LOCALAPPDATA 'Msik'
 Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" |

@@ -31,12 +31,10 @@ function ytdlpAsset() {
 
 function cloudflaredAsset() {
   if (isWin) return 'cloudflared-windows-amd64.exe';
-  if (process.platform === 'darwin') return null; // macOS ships as .tgz, use brew instead
+  if (process.platform === 'darwin') return null;
   return process.arch === 'arm64' ? 'cloudflared-linux-arm64' : 'cloudflared-linux-amd64';
 }
 
-/* The one-file yt-dlp unpacks itself on every start (about 2 s on Windows). The folder build
-   (Windows) or the Python zipapp (Linux with Python 3.10+) starts in a fraction of that. */
 async function fastYtdlp() {
   try {
     if (isWin) {
@@ -66,8 +64,6 @@ async function fastYtdlp() {
   return null;
 }
 
-/* Python cannot cache compiled code inside the yt-dlp zip, so every call compiles it again (about
-   0.4 s or more on small CPUs). Unpacked once and precompiled, each call starts much faster. */
 function unpackedYtdlp(app) {
   try {
     const dir = path.join(config.binDir, 'yt-dlp_py');
@@ -99,7 +95,6 @@ async function singleYtdlp() {
   return local;
 }
 
-// keep yt-dlp current, YouTube changes often
 function selfUpdate(bin) {
   spawnSync(bin, ['-U'], { stdio: 'ignore', timeout: 60_000, windowsHide: true });
 }

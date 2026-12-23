@@ -1,6 +1,3 @@
-# VPS setup: bot + Caddy (automatic HTTPS from Let's Encrypt).
-# Needs a DNS A record API_DOMAIN -> VPS IP and open ports 80/443.
-# Start from the repo root: docker compose -f deploy/docker-compose.vps.yml up -d --build
 services:
   msik:
     build: ..

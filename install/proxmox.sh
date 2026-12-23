@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
-# Msik music bot for Proxmox VE: creates a Debian LXC container and installs the bot inside.
-# Run in the Proxmox host shell (Datacenter -> your node -> Shell) as root:
-#
-#   bash -c "$(curl -fsSL https://bot.labtoso.de/proxmox.sh)"
-#
-# Run it again to update an existing Msik container or to create another one.
 set -Eeuo pipefail
-# "pct exec" hands the host's locale to the container, where it usually does not exist (noisy apt/perl)
 export LANG=C.UTF-8 LC_ALL=C.UTF-8 LANGUAGE=
 
 INSTALLER="https://bot.labtoso.de/install.sh"
@@ -18,7 +11,6 @@ info() { printf " ${c_dim}…${c_off} %s\n" "$*"; }
 die()  { printf "\n ${c_err}✗ %s${c_off}\n\n" "$*" >&2; exit 1; }
 trap 'die "Failed in line $LINENO: $BASH_COMMAND"' ERR
 
-# ---------- checks ----------
 [ "$(id -u)" -eq 0 ] || die "Please run this as root in the Proxmox host shell."
 command -v pveversion >/dev/null && command -v pct >/dev/null || die "This is not a Proxmox VE host. Run it in the shell of your Proxmox node."
 command -v whiptail >/dev/null || { apt-get update -qq && apt-get install -y -qq whiptail >/dev/null; }
@@ -41,11 +33,6 @@ spotify() { # asks for the Spotify Client ID, then the Client secret; Enter, Esc
 }
 num()    { [[ "$1" =~ ^[0-9]+$ ]] || die "$2 must be a number (got \"$1\")."; }
 
-# ---------- Notes in the Proxmox UI ----------
-# A helper on the host writes the current backend address into the container's Notes
-# (Proxmox UI: container -> Summary). A timer refreshes it every 2 minutes, because the free
-# Cloudflare tunnel gets a new address on every restart. The helper is shared with the AIO bot,
-# so a container that runs both shows both addresses.
 install_notes() {
   local tmp; tmp=$(mktemp)
   curl -fsSL https://bot.labtoso.de/bot-notes.sh -o "$tmp" || { rm -f "$tmp"; die "Could not download the notes helper."; }
@@ -89,7 +76,6 @@ show_backend() { # waits for the address, writes the Notes and prints all links 
   /usr/local/bin/bot-notes --print "$id"
 }
 
-# ---------- update an existing container ----------
 existing=()
 while read -r id _ name; do
   [ -n "${id:-}" ] || continue
@@ -97,7 +83,6 @@ while read -r id _ name; do
 done < <(pct list 2>/dev/null | awk 'NR>1 {print $1, $2, $NF}')
 
 if [ "${#existing[@]}" -gt 0 ]; then
-  # MSIK_AUTO_UPDATE=1 (used by the all-bots installer): update without asking
   if [ "${MSIK_AUTO_UPDATE:-0}" = 1 ]; then choice=update; else
   choice=$(whiptail --backtitle "$TITLE" --title "Msik found" --menu \
     "There is already a Msik container on this node. What do you want to do?" 15 70 6 \
@@ -110,7 +95,6 @@ if [ "${#existing[@]}" -gt 0 ]; then
     fi
     clear 2>/dev/null || true
     [ "$(pct status "$CT" | awk '{print $2}')" = running ] || { info "Starting container $CT"; pct start "$CT"; sleep 5; }
-    # the bot gets exactly 2 cores, enough for it and the rest of the server stays free (RAM stays as it is)
     cur_cores=$(pct config "$CT" | awk '/^cores:/ {print $2}')
     more=()
     want=$(( $(nproc 2>/dev/null || echo 2) < 2 ? $(nproc 2>/dev/null || echo 2) : 2 ))
@@ -119,7 +103,6 @@ if [ "${#existing[@]}" -gt 0 ]; then
       pct set "$CT" "${more[@]}"
       say "Container $CT now uses $want CPU cores"
     fi
-    # an update keeps everything from the existing install (token, Spotify, domain, name, auto updates)
     info "Updating Msik in container $CT"
     pct exec "$CT" -- bash -c "curl -fsSL $INSTALLER | bash -s -- --yes"
     say "Container $CT is up to date."
@@ -130,7 +113,6 @@ if [ "${#existing[@]}" -gt 0 ]; then
   fi
 fi
 
-# ---------- defaults ----------
 CTID=$(pvesh get /cluster/nextid)
 HOST_CORES=$(nproc 2>/dev/null || echo 2); WANT_CORES=$(( HOST_CORES < 2 ? HOST_CORES : 2 ))
 HN="msik"; CORES=$WANT_CORES; RAM=1024; DISK=6; BRIDGE="vmbr0"; NET="dhcp"; GATE=""; VLAN=""; PW=""
@@ -190,7 +172,6 @@ TMPL_STORE=$(pick_storage vztmpl "Debian template")
 clear 2>/dev/null || true
 printf "\n  ${c_b}%s${c_off}\n\n" "$TITLE"
 
-# ---------- template ----------
 say "Disk on $ROOTFS, template on $TMPL_STORE"
 
 info "Looking for the Debian template"
@@ -204,7 +185,6 @@ if ! pveam list "$TMPL_STORE" 2>/dev/null | grep -q "$TMPL"; then
 fi
 say "Template $TMPL"
 
-# ---------- create ----------
 net="name=eth0,bridge=$BRIDGE,ip=$NET"
 [ -n "$GATE" ] && net="$net,gw=$GATE"
 [ -n "$VLAN" ] && net="$net,tag=$VLAN"
@@ -234,8 +214,6 @@ info "Preparing Debian"
 pct exec "$CTID" -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null && apt-get -y -qq -o Dpkg::Use-Pty=0 upgrade >/dev/null 2>&1 && apt-get install -y -qq -o Dpkg::Use-Pty=0 curl ca-certificates >/dev/null 2>&1"
 say "Debian up to date"
 
-# ---------- install Msik inside ----------
-# The token goes in via a root-only file, so it never shows up in the host's process list.
 tmp=$(mktemp); chmod 600 "$tmp"
 printf 'TOKEN=%q\nSP_ID=%q\nSP_SECRET=%q\nDOMAIN=%q\n' "$TOKEN" "$SP_ID" "$SP_SECRET" "$DOMAIN" > "$tmp"
 pct push "$CTID" "$tmp" /root/.msik-setup --perms 600

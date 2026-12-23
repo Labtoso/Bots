@@ -4,7 +4,6 @@ import crypto from 'node:crypto';
 import { ROOT } from './config.js';
 import { log } from './log.js';
 
-/* Saved playlists per server, kept in data/playlists.json. */
 const file = process.env.PLAYLISTS_FILE || path.join(ROOT, 'data', 'playlists.json');
 let data = {};
 try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { data = {}; }

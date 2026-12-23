@@ -1,5 +1,3 @@
-// End-to-end test of API + player + real ffmpeg/yt-dlp audio pipeline, without Discord (MOCK=1).
-// Needs the fixture server from test/fixtures (FIXTURE_BASE, default http://127.0.0.1:9000).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
@@ -136,7 +134,7 @@ test('track ends by itself and the next one starts', async () => {
   await call('/api/control', 'POST', { action: 'clear' });
   await call('/api/queue', 'POST', { query: `${BASE}/track2.html` });
   let s = (await call('/api/state')).data;
-  await call('/api/control', 'POST', { action: 'seek', value: 21 }); // song1 is 25 s long
+  await call('/api/control', 'POST', { action: 'seek', value: 21 });
   s = await waitFor((st) => st.current && /Kupferhimmel/.test(st.current.title) && !st.loading, 15000);
   assert.equal(s.queue.length, 0);
 });
@@ -184,7 +182,7 @@ test('skip answers at once and the prefetched next track starts quickly', async 
   await call('/api/queue', 'POST', { query: `${BASE}/track1.html` });
   await call('/api/queue', 'POST', { query: `${BASE}/track3.html` });
   await waitFor((st) => st.current && !st.loading && st.queue.length === 1);
-  await sleep(1500); // give the prefetch time
+  await sleep(1500);
   const t0 = Date.now();
   const r = await call('/api/control', 'POST', { action: 'skip' });
   const answer = Date.now() - t0;

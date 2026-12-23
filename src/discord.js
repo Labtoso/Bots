@@ -14,7 +14,6 @@ import { ROOT } from './config.js';
 import { createPranks } from './pranks.js';
 import { resolve } from './resolve.js';
 
-/** Invite with Administrator (like AIO), so music and every prank work without picking single permissions. */
 export const INVITE_PERMISSIONS = '8';
 const prankFile = path.join(ROOT, 'data', 'pranks.json');
 
@@ -22,12 +21,10 @@ const ACCENT = 0x3b82f6;
 
 export function createDiscordBot() {
   if (!config.token) throw new Error('DISCORD_TOKEN fehlt (in .env eintragen).');
-  // GuildMessages (not privileged) only so the message pranks can react; message content is never read
   const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMessages] });
   const players = new Map();
   let publicUrl = '';
 
-  /** Leaves voice in a guild, also when this process has no connection object (e.g. after a restart). */
   function leaveVoice(guildId) {
     const conn = getVoiceConnection(guildId);
     if (conn && conn.state.status !== VoiceConnectionStatus.Destroyed) { conn.destroy(); return; }
@@ -52,7 +49,6 @@ export function createDiscordBot() {
           try {
             await entersState(conn, VoiceConnectionStatus.Ready, 20_000);
           } catch {
-            // never got a working voice connection: leave again instead of sitting silent in the channel
             if (conn.state.status !== VoiceConnectionStatus.Destroyed) conn.destroy();
             log.warn(`Sprachverbindung kam nicht zustande (Status: ${conn.state.status}). UDP nach außen blockiert?`);
             throw new Error('keine Verbindung zum Sprachkanal (UDP nach außen blockiert?)');
@@ -86,7 +82,6 @@ export function createDiscordBot() {
     client: () => client, log,
     load: () => { try { return JSON.parse(fs.readFileSync(prankFile, 'utf8')); } catch { return { list: [] }; } },
     save: (d) => { try { fs.mkdirSync(path.dirname(prankFile), { recursive: true }); fs.writeFileSync(`${prankFile}.tmp`, JSON.stringify(d)); fs.renameSync(`${prankFile}.tmp`, prankFile); } catch (e) { log.warn('Pranks speichern:', e.message); } },
-    // Musik-Überfall: the bot follows into the channel and plays the song right away
     music: async (guildId, channelId, query) => {
       const player = getPlayer(guildId);
       await player.moveTo(channelId);
@@ -96,7 +91,6 @@ export function createDiscordBot() {
   });
   pranks.attach(client);
 
-  /** Bot profile (owner only): global name and picture, nickname on one server. */
   async function getProfile(guildId) {
     const g = client.guilds.cache.get(guildId);
     return { id: client.user.id, name: client.user.username, avatar: client.user.displayAvatarURL({ size: 256, extension: 'png' }), nick: g?.members.me?.nickname || '' };
@@ -118,14 +112,12 @@ export function createDiscordBot() {
 
   async function getMember(guildId, userId) {
     const g = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId);
-    // the gateway keeps voice states up to date, so this needs no request to Discord
     const vs = g.voiceStates.cache.get(userId);
     if (vs) return { id: userId, voiceChannelId: vs.channelId || null };
     const m = await g.members.fetch(userId).catch(() => null);
     return { id: userId, voiceChannelId: m?.voice?.channelId || null };
   }
 
-  /** Posts the song that just started into the chosen text channel (if turned on). */
   async function postNowPlaying(guildId, track) {
     const st = settings.get(guildId);
     if (!st.npEnabled || !st.npChannelId) return;
@@ -141,7 +133,6 @@ export function createDiscordBot() {
     await ch.send({ embeds: [embed] });
   }
 
-  /** Text channels the bot can post in. */
   async function getTextChannels(guildId) {
     const g = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId);
     const all = await g.channels.fetch();
@@ -156,7 +147,6 @@ export function createDiscordBot() {
       }));
   }
 
-  /** Overview of servers and playback. */
   function getStats() {
     return {
       user: client.user?.tag || null,
@@ -171,7 +161,6 @@ export function createDiscordBot() {
     };
   }
 
-  /** Voice channels the bot may join, sorted like in Discord. */
   async function getVoiceChannels(guildId) {
     const g = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId);
     const all = await g.channels.fetch();
@@ -199,7 +188,6 @@ export function createDiscordBot() {
       await rest.put(Routes.applicationGuildCommands(client.user.id, guild.id), { body: [command.toJSON()] });
     } catch (e) { log.warn(`/web auf ${guild.name} registrieren:`, e.message); }
   }
-  // added to another server while running: /web works there right away, with its own separate session
   client.on(Events.GuildCreate, (g) => { log.info(`Neuer Server: ${g.name}`); registerWeb(g); });
   client.on(Events.GuildDelete, (g) => {
     const p = players.get(g.id);
@@ -209,16 +197,12 @@ export function createDiscordBot() {
 
   client.once(Events.ClientReady, async (c) => {
     log.info(`Eingeloggt als ${c.user.tag} auf ${c.guilds.cache.size} Server(n)`);
-    // /web on every server, set per server so it shows up at once (also on servers added later).
-    // Registering the full list also removes old commands; the global list stays empty so nothing shows twice.
     await rest.put(Routes.applicationCommands(c.user.id), { body: [] }).catch((e) => log.warn('Globale Befehle leeren:', e.message));
     for (const g of c.guilds.cache.values()) await registerWeb(g);
     log.info(`/web registriert auf ${c.guilds.cache.size} Server(n)`);
-    // Administrator, so music and the pranks work without fiddling with single permissions
     log.info(`Einladen: https://discord.com/oauth2/authorize?client_id=${c.user.id}&scope=bot+applications.commands&permissions=${INVITE_PERMISSIONS}`);
     c.user.setActivity('/web');
     pranks.resume();
-    // still sitting in a voice channel from before a restart: leave, nothing is playing there
     for (const g of c.guilds.cache.values()) {
       if (g.members.me?.voice.channelId && !getVoiceConnection(g.id)) {
         log.info(`Verlasse alten Sprachkanal auf ${g.name}`);
@@ -263,7 +247,6 @@ export function createDiscordBot() {
     await i.reply({ embeds: [embed], components: [row], flags: MessageFlags.Ephemeral });
   });
 
-  // Leave when the bot is alone in its voice channel.
   const aloneTimers = new Map();
   client.on(Events.VoiceStateUpdate, (oldS, newS) => {
     const guild = newS.guild;

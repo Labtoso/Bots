@@ -9,10 +9,8 @@ const CHANNELS = [
   { id: 'voice-2', name: 'Chillen', category: 'Sprachkanäle', users: 0, canSpeak: true },
 ];
 
-// every test server id gets its own name, so several servers can be tried side by side
 const guildName = (id) => (id === 'test-guild' ? 'Testserver' : `Testserver ${id}`);
 
-/** Runs the API without Discord, for local testing of the dashboard and the audio pipeline. */
 export function createMockBot() {
   const players = new Map();
   let publicUrl = '';

@@ -2,10 +2,6 @@ import { spawn } from 'node:child_process';
 import { bins } from './binaries.js';
 import { log } from './log.js';
 
-/**
- * Starts a Cloudflare quick tunnel (no account needed) and resolves with its public https URL.
- * GitHub Pages is served over https, so the dashboard can only talk to an https API.
- */
 export function startTunnel(port) {
   return new Promise((resolve, reject) => {
     const p = spawn(bins.cloudflared, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${port}`], { windowsHide: true });

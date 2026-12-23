@@ -3,7 +3,6 @@ import path from 'node:path';
 import { ROOT } from './config.js';
 import { log } from './log.js';
 
-/* Per-server settings (e.g. the voice channel the bot joins), kept in data/settings.json. */
 const file = process.env.SETTINGS_FILE || path.join(ROOT, 'data', 'settings.json');
 let data = {};
 try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { data = {}; }
@@ -20,7 +19,7 @@ function save() {
   }, 200);
 }
 
-const GLOBAL = '_all'; // settings for the whole bot, not one server
+const GLOBAL = '_all';
 
 export const settings = {
   global() { return { blocked: [], hidden: false, ...(data[GLOBAL] || {}) }; },
@@ -29,7 +28,6 @@ export const settings = {
     save();
     return data[GLOBAL];
   },
-  /** Blocked by Discord ID or name (case does not matter). */
   isBlocked(userId, name) {
     const list = settings.global().blocked;
     if (!list.length) return false;

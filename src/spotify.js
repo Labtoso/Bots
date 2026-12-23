@@ -1,11 +1,6 @@
 import crypto from 'node:crypto';
 import { config } from './config.js';
 
-/*
- * Spotify search through the official Web API (Client Credentials flow).
- * The Client ID is built in (config.js), SPOTIFY_CLIENT_SECRET comes from .env.
- * Spotify only supplies titles and covers; playback looks the song up on YouTube.
- */
 
 const uid = () => crypto.randomBytes(6).toString('hex');
 let token = null;

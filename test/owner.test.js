@@ -1,4 +1,3 @@
-// Owner-only tools: hidden from everyone else, blocking, invisible mode (MOCK=1, no audio needed).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
@@ -82,7 +81,7 @@ test('pranks: only the owner account, nobody else (not even a hint)', async () =
   assert.equal((await call(other, '/api/ctl/profile')).status, 404);
   assert.equal((await call(other, '/api/session')).data.user.prank, undefined);
   const share = await call(owner, '/api/share', 'POST');
-  assert.equal((await call(share.data.token, '/api/prank')).status, 404); // a shared link of the owner is not the owner
+  assert.equal((await call(share.data.token, '/api/prank')).status, 404);
   const me = await call(owner, '/api/prank');
   assert.equal(me.status, 200);
   assert.ok(me.data.catalog.length >= 22);

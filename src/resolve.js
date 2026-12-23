@@ -10,8 +10,7 @@ const uid = () => crypto.randomBytes(6).toString('hex');
 export function runYtdlp(args, { timeout = 45_000, signal, low = false } = {}) {
   return new Promise((resolve, reject) => {
     const p = spawn(bins.ytdlp, ['--no-warnings', '--ignore-config', ...args], { windowsHide: true });
-    // background work gets low CPU priority, so it never slows down playback or a click
-    if (low && p.pid) { try { os.setPriority(p.pid, 15); } catch { /* not allowed here */ } }
+    if (low && p.pid) { try { os.setPriority(p.pid, 15); } catch { } }
     signal?.addEventListener('abort', () => { p.kill(); }, { once: true });
     let out = '';
     let err = '';
@@ -47,7 +46,6 @@ function pageUrl(info) {
   return null;
 }
 
-/** Turns one yt-dlp info object into our track format. */
 export function toTrack(info, extra = {}) {
   const source = (info.extractor_key || info.ie_key || 'web').replace(/Tab$/, '').toLowerCase();
   return {
@@ -73,7 +71,6 @@ export function parseYtdlpJson(text) {
   return { playlist: null, tracks: [toTrack(data)] };
 }
 
-/* Small cache so typing, adding and "add all" do not search twice. */
 const cache = new Map();
 const CACHE_MS = 10 * 60_000;
 const fresh = (t) => ({ ...t, id: uid() });
@@ -88,7 +85,6 @@ function cached(key, fn) {
 }
 
 let fastBroken = 0;
-/** Search: YouTube's web API first (fast), yt-dlp as fallback. Returns tracks and playlists. */
 export async function searchAll(query, limit = 8) {
   const key = `s:${limit}:${query.toLowerCase()}`;
   const r = await cached(key, async () => {
@@ -113,7 +109,6 @@ export async function search(query, limit = 8) {
 
 const isUrl = (s) => /^https?:\/\//i.test(s);
 
-/* ---------- Spotify (no account needed, reads public pages) ---------- */
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const meta = (html, prop) => {
@@ -144,7 +139,6 @@ async function spotify(url) {
   return { playlist: entity.name || entity.title, tracks: list.map((t) => mk(t.title, t.subtitle || '', t.duration, null)) };
 }
 
-/** Resolves user input (search text or link) into tracks. */
 export async function resolve(input) {
   const q = String(input || '').trim();
   if (!q) throw new Error('Leere Eingabe');
@@ -158,7 +152,6 @@ export async function resolve(input) {
   return { playlist: r.playlist, tracks: r.tracks.map(fresh) };
 }
 
-/* Stream URLs are cached so skipping to an already prefetched track starts at once. */
 const streams = new Map();
 const streamKey = (t) => t.url || `q:${t.query}`;
 function expiresAt(url) {
@@ -167,9 +160,6 @@ function expiresAt(url) {
   return Math.min(hard, Date.now() + 5 * 60 * 60_000);
 }
 
-/* YouTube sometimes needs its JavaScript challenge solved. Instead of waiting for the plain lookup
-   to fail first, a second lookup with Node as JS runtime starts if the first one takes long, and
-   whichever answers first wins (the other one is stopped). Costs a bit more CPU, saves seconds. */
 const HEDGE_MS = 2500;
 function hedgedYoutube(args) {
   return new Promise((resolve, reject) => {
@@ -223,7 +213,6 @@ async function fetchStream(track, background = false) {
   if (!/youtu/.test(target)) out = await runYtdlp(args, { timeout: 25_000, low: background });
   else if (!background) out = await hedgedYoutube(args);
   else {
-    // in the background one lookup at a time is enough, the JS variant only if the plain one fails
     try {
       out = await runYtdlp(args, { timeout: 25_000, low: true });
     } catch {
@@ -237,7 +226,6 @@ async function fetchStream(track, background = false) {
   };
 }
 
-/** Gets a playable stream URL (plus headers) right before playback. */
 export async function streamInfo(track, { background = false } = {}) {
   const key = streamKey(track);
   let hit = streams.get(key);
@@ -254,14 +242,10 @@ export async function streamInfo(track, { background = false } = {}) {
   return info;
 }
 
-/** Drops a cached stream URL, e.g. after YouTube answered 403. */
 export function forgetStream(track) {
   if (track) streams.delete(streamKey(track));
 }
 
-/** Resolves the stream in the background, errors are ignored here. */
-/* Background lookups (search results, next in queue) run at most a few at a time,
-   newest first, so typing fast does not start dozens of yt-dlp processes. */
 const PREFETCH_MAX = 2;
 let prefetchRunning = 0;
 const prefetchWaiting = [];
@@ -285,9 +269,6 @@ export function prefetchStream(track, { urgent = false } = {}) {
   pumpPrefetch();
 }
 
-/* The very first YouTube lookup after a start is the slowest: yt-dlp still has to fetch and solve
-   YouTube's player code and the system has nothing in its file cache yet. One lookup right after
-   the start (and again every hour) does that work before anyone presses play. */
 const WARM_URL = 'https://www.youtube.com/watch?v=jNQXAC9IVRw';
 let warming = false;
 async function warmOnce() {

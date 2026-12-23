@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Pulls new versions of Msik from GitHub and restarts the bot.
-# Runs every 15 minutes through msik-update.timer (set up by install/install.sh).
-# Waits while music is playing, but never longer than 6 hours.
 set -euo pipefail
 
 DIR="${MSIK_DIR:-/opt/msik}"
@@ -12,7 +9,6 @@ cd "$DIR"
 git_() { git -c safe.directory="$DIR" "$@"; }
 owner="$(stat -c %U "$DIR")"
 
-# yt-dlp changes often (YouTube), keep it current without a restart
 if [ -x bin/yt-dlp ]; then
   runuser -u "$owner" -- bin/yt-dlp -U >/dev/null 2>&1 || true
 fi
@@ -27,7 +23,6 @@ if [ "$old" = "$new" ]; then
   exit 0
 fi
 
-# do not cut off a song: wait while something is playing
 port="$(sed -n 's/^PORT=//p' .env 2>/dev/null | tail -1)"
 active="$(curl -fsS --max-time 5 "http://127.0.0.1:${port:-8080}/health" 2>/dev/null | sed -n 's/.*"active":\([0-9]*\).*/\1/p')"
 if [ "${active:-0}" -gt 0 ]; then

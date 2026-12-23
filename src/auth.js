@@ -6,7 +6,6 @@ const secret = config.secret || crypto.randomBytes(32).toString('hex');
 const b64 = (buf) => Buffer.from(buf).toString('base64url');
 const sign = (data) => crypto.createHmac('sha256', secret).update(data).digest('base64url');
 
-/** Creates a dashboard token bound to one user and one server. */
 export function createToken({ userId, guildId, userName, avatar, guest = false, epoch = 0 }) {
   const payload = b64(JSON.stringify({
     u: userId, g: guildId, n: userName, a: avatar || null, ...(guest ? { s: 1, e: epoch } : {}),
@@ -15,7 +14,6 @@ export function createToken({ userId, guildId, userName, avatar, guest = false, 
   return `${payload}.${sign(payload)}`;
 }
 
-/** Returns the payload of a valid token or null. */
 export function verifyToken(token) {
   if (typeof token !== 'string' || !token.includes('.')) return null;
   const [payload, sig] = token.split('.');

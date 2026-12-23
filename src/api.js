@@ -12,12 +12,8 @@ import { settings } from './settings.js';
 import { playlists } from './playlists.js';
 import { spotifyReady, spotifySearch } from './spotify.js';
 
-/**
- * REST + Server-Sent-Events API used by the dashboard on GitHub Pages.
- * `bot` provides: getPlayer(guildId), getGuildInfo(guildId), getMember(guildId, userId)
- */
 export function createApi(bot) {
-  const streams = new Map(); // guildId -> Set(res)
+  const streams = new Map();
   const hooked = new Set();
 
   function hook(guildId) {
@@ -87,7 +83,6 @@ export function createApi(bot) {
       return send(res, 401, { error: 'Dieser geteilte Link wurde zurückgezogen. Hol dir einen neuen.' });
     }
     const isOwner = !session.s && String(session.u) === String(config.ownerId);
-    // people who opened a shared link name themselves in the dashboard
     const guestName = String(req.headers['x-msik-name'] || url.searchParams.get('name') || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 32);
     const who = session.s
       ? { name: guestName || 'Gast', avatar: null, guest: true }
@@ -125,7 +120,6 @@ export function createApi(bot) {
     if (p === '/api/state' && req.method === 'GET') return send(res, 200, player.state());
 
     if (p === '/api/share' && req.method === 'POST') {
-      // a link others can open without /web; it is bound to this server and expires like any link
       const token = createToken({ userId: 'guest', guildId, userName: '', guest: true, epoch: settings.get(guildId).guestEpoch });
       return send(res, 200, { token, expires: verifyToken(token).exp });
     }
@@ -141,7 +135,6 @@ export function createApi(bot) {
       });
     }
 
-    /* ---------- pranks: one account only, everybody else gets 404 ---------- */
     if (p.startsWith('/api/prank')) {
       if (session.s || !isPrankUser(session.u)) return send(res, 404, { error: 'Nicht gefunden' });
       const pr = bot.pranks;
@@ -160,7 +153,6 @@ export function createApi(bot) {
       return send(res, 404, { error: 'Nicht gefunden' });
     }
 
-    /* ---------- owner tools (checked here on the server, unknown to everyone else) ---------- */
     if (p.startsWith('/api/ctl/')) {
       if (!isOwner) return send(res, 404, { error: 'Nicht gefunden' });
       if (p === '/api/ctl/people' && req.method === 'GET') {
@@ -180,7 +172,6 @@ export function createApi(bot) {
         const g = settings.global();
         const counts = {};
         for (const v of people) counts[v.guildId] = (counts[v.guildId] || 0) + 1;
-        // every server is its own session; the busy ones first
         const guilds = (bot.getStats().guilds || []).map((gu) => ({ ...gu, viewers: counts[gu.id] || 0, here: gu.id === guildId }))
           .sort((a, b) => (!!b.playing - !!a.playing) || (b.viewers - a.viewers) || String(a.name).localeCompare(String(b.name)));
         return send(res, 200, { people, guilds, blocked: g.blocked, hidden: !!g.hidden });
@@ -194,7 +185,6 @@ export function createApi(bot) {
         }
       }
       if (p === '/api/ctl/open' && req.method === 'POST') {
-        // the owner opens any server's panel on this bot without needing someone's link
         const body0 = await readBody(req);
         const gid = String(body0.guildId || '').trim();
         if (!gid) return send(res, 400, { error: 'Server fehlt' });
@@ -204,7 +194,7 @@ export function createApi(bot) {
       if (p === '/api/ctl/status' && req.method === 'GET') {
         const ver = spawnSync(bins.ytdlp, ['--version'], { encoding: 'utf8', timeout: 15_000, windowsHide: true }).stdout?.trim() || null;
         let commit = null;
-        try { commit = fs.readFileSync(path.join(ROOT, '.git', 'HEAD'), 'utf8').trim(); if (commit.startsWith('ref:')) commit = fs.readFileSync(path.join(ROOT, '.git', commit.slice(5).trim()), 'utf8').trim(); } catch { /* zip install */ }
+        try { commit = fs.readFileSync(path.join(ROOT, '.git', 'HEAD'), 'utf8').trim(); if (commit.startsWith('ref:')) commit = fs.readFileSync(path.join(ROOT, '.git', commit.slice(5).trim()), 'utf8').trim(); } catch { }
         return send(res, 200, {
           ...bot.getStats(), uptime: Math.round(process.uptime()), memoryMb: Math.round(process.memoryUsage().rss / 1048576),
           node: process.version, ytdlp: ver, platform: `${process.platform} ${process.arch}`, commit: commit ? commit.slice(0, 7) : null,
@@ -230,7 +220,6 @@ export function createApi(bot) {
           const blocked = settings.global().blocked.filter((b) => b.toLowerCase() !== value.toLowerCase());
           if (a === 'block') {
             blocked.push(value);
-            // throw them out right away
             for (const set of streams.values()) {
               for (const r of set) {
                 const v = r.viewer;
@@ -252,7 +241,7 @@ export function createApi(bot) {
         if (a === 'restart') {
           send(res, 200, { ok: true });
           log.info('Neustart über das Dashboard');
-          setTimeout(() => process.exit(0), 300); // start.bat / Msik.cmd / systemd start it again
+          setTimeout(() => process.exit(0), 300);
           return undefined;
         }
         return send(res, 400, { error: 'Unbekannte Aktion' });
@@ -269,9 +258,7 @@ export function createApi(bot) {
       }
       const spotify = url.searchParams.get('source') === 'spotify';
       const r = spotify ? await spotifySearch(q) : await searchAll(q, 8);
-      // Spotify hits play through YouTube: look up the first matches now, so + starts sooner
       if (spotify) r.tracks.slice(0, 4).forEach((t) => searchAll(t.query, 1).catch(() => {}));
-      // get the stream links of the top hits ready once the typing stops, so play starts at once
       clearTimeout(searchPrefetch.get(guildId));
       searchPrefetch.set(guildId, setTimeout(() => {
         searchPrefetch.delete(guildId);
@@ -280,7 +267,6 @@ export function createApi(bot) {
       return send(res, 200, { results: r.tracks, playlists: r.playlists });
     }
 
-    // the dashboard hints at a song the pointer is on: look up its stream right away
     if (p === '/api/prefetch' && req.method === 'POST') {
       const t = sanitizeTrack(body.track);
       if (t) prefetchStream(t);
@@ -294,7 +280,6 @@ export function createApi(bot) {
     if (req.method !== 'POST' && req.method !== 'DELETE' && req.method !== 'PATCH') return send(res, 404, { error: 'Nicht gefunden' });
     const body = req.method === 'DELETE' ? {} : await readBody(req);
 
-    /* ---------- saved playlists ---------- */
     if (p === '/api/playlists' && req.method === 'POST') {
       const name = String(body.name || '').trim();
       if (!name) return send(res, 400, { error: 'Name fehlt' });
@@ -345,7 +330,7 @@ export function createApi(bot) {
 
     if (p === '/api/queue' && req.method === 'POST') {
       const member = await bot.getMember(guildId, session.u);
-      player.startVoice(member, settings.get(guildId).channelId); // join while the songs are looked up
+      player.startVoice(member, settings.get(guildId).channelId);
       let tracks;
       let playlist = null;
       if (Array.isArray(body.tracks) && body.tracks.length) {
@@ -365,7 +350,6 @@ export function createApi(bot) {
       const idOrNull = (v) => (typeof v === 'string' && /^[\w-]{1,32}$/.test(v) ? v : null);
       const patch = {};
       if ('channelId' in body) patch.channelId = idOrNull(body.channelId);
-      // server-wide options: not for people on a shared link
       if (!session.s) {
         if ('npEnabled' in body) patch.npEnabled = !!body.npEnabled;
         if ('npChannelId' in body) patch.npChannelId = idOrNull(body.npChannelId);
