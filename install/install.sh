@@ -1,17 +1,4 @@
 #!/usr/bin/env bash
-# AIO bot installer for Linux (VPS or desktop). Installs or updates the bot as a systemd service.
-#
-#   curl -fsSL https://bot.labtoso.de/AIO/install.sh | sudo bash
-#
-# Options (all optional, the script asks for anything missing):
-#   --token TOKEN     Discord bot token
-#   --domain DOMAIN   API domain with HTTPS via Caddy (DNS A record must point to this server)
-#   --name NAME       name of this backend in the panel (default: hostname)
-#   --dir DIR         install directory (default: /opt/aio)
-#   --no-service      install only, do not create/start the systemd service
-#   --no-auto-update  do not install the update timer (default: checks GitHub every 15 minutes)
-#   --yes             do not ask, use defaults (tunnel instead of domain)
-# Run it again to update; everything set before (token, domain, name) is kept.
 set -euo pipefail
 export LANG=C.UTF-8 LC_ALL=C.UTF-8 LANGUAGE=
 
@@ -53,7 +40,6 @@ echo "  AIO bot installer"
 echo
 [ -f /opt/msik/.env ] && say "Msik music bot found on this server, AIO is installed next to it (own service, port 8090)."
 
-# ---------- packages ----------
 need=""
 for b in git curl; do command -v "$b" >/dev/null || need="$need $b"; done
 if [ -n "$need" ]; then
@@ -67,7 +53,6 @@ if [ -n "$need" ]; then
   fi
 fi
 
-# ---------- token ----------
 check_token() { # prints the bot name, or nothing when the token is wrong
   curl -fsS --max-time 10 -H "Authorization: Bot $1" https://discord.com/api/v10/users/@me 2>/dev/null | sed -n 's/.*"username": *"\([^"]*\)".*/\1/p'
 }
@@ -110,7 +95,6 @@ if [ "$(node_major)" -lt 20 ]; then
   fi
 fi
 
-# ---------- code ----------
 say "Getting AIO"
 if [ -d "$DIR/.git" ]; then
   git -c safe.directory="$DIR" -C "$DIR" fetch -q --depth 1 origin "$BRANCH"
@@ -126,7 +110,6 @@ cd "$DIR"
 say "Installing dependencies"
 npm ci --omit=dev --no-audit --no-fund --loglevel=error
 
-# ---------- settings ----------
 [ -f .env ] || cp .env.example .env
 setenv() {
   if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi
@@ -157,7 +140,6 @@ if [ -n "$DOMAIN" ]; then
       dnf install -y -q 'dnf-command(copr)' && dnf copr enable -y @caddy/caddy && dnf install -y -q caddy
     fi
   fi
-  # one file per site, so the music bot and this bot can share one Caddy
   mkdir -p /etc/caddy/sites
   grep -q 'import sites/\*' /etc/caddy/Caddyfile 2>/dev/null || echo 'import sites/*' >> /etc/caddy/Caddyfile
   cat > /etc/caddy/sites/aio.caddy <<CADDY
@@ -174,7 +156,6 @@ id aio >/dev/null 2>&1 || useradd --system --home "$DIR" --shell /usr/sbin/nolog
 chown -R aio:aio "$DIR"
 chmod 600 .env
 
-# ---------- service ----------
 if [ "$SERVICE" = 1 ] && command -v systemctl >/dev/null && [ -d /run/systemd/system ]; then
   sed "s|/opt/aio|$DIR|g" deploy/aio.service > /etc/systemd/system/aio.service
   if [ "$AUTOUPDATE" = 1 ]; then

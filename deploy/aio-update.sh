@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Pulls new versions of the AIO bot from GitHub and restarts it.
-# Runs every 15 minutes through aio-update.timer (set up by install/install.sh).
 set -euo pipefail
 
 DIR="${AIO_DIR:-/opt/aio}"

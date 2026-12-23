@@ -2,8 +2,8 @@ import { Events, PermissionFlagsBits } from 'discord.js';
 import { punish } from './moderation.js';
 import { fill } from '../render.js';
 
-const recent = new Map(); // guild:user -> [{ t, c }]
-const strikes = new Map(); // guild:user -> [t]
+const recent = new Map();
+const strikes = new Map();
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const regexCache = new Map();
@@ -18,7 +18,6 @@ function wordRegex(words, wildcard) {
   return re;
 }
 
-// common replacements people use to dodge word filters
 const normalize = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
   .replace(/[@4]/g, 'a').replace(/3/g, 'e').replace(/[1!|]/g, 'i').replace(/0/g, 'o').replace(/\$|5/g, 's').replace(/7/g, 't');
 
@@ -26,7 +25,6 @@ const INVITE = /(discord\.gg|discord(app)?\.com\/invite|dsc\.gg|invite\.gg)\/[\w
 const URL_RE = /https?:\/\/([^\s/<>]+)/gi;
 const EMOJI = /(<a?:\w+:\d+>|\p{Extended_Pictographic})/gu;
 
-/** Returns [ruleName, readable reason] of the first rule this message breaks, or null. */
 export function check(cfg, content, { mentions = 0, history = [] } = {}) {
   const r = cfg;
   if (r.badwords.on && r.badwords.words.length) {
@@ -80,7 +78,7 @@ async function onMessage(ctx, msg) {
   const [rule, reason] = hit;
   const rc = cfg[rule];
   await msg.delete().catch(() => {});
-  if (rule === 'spam') { // clean up the burst as well
+  if (rule === 'spam') {
     const mine = (await msg.channel.messages.fetch({ limit: 30 }).catch(() => new Map())).filter((m) => m.author.id === msg.author.id && Date.now() - m.createdTimestamp < 30_000);
     if (mine.size) await msg.channel.bulkDelete(mine, true).catch(() => {});
   }

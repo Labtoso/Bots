@@ -3,16 +3,10 @@ import { guildData, saveData } from '../store.js';
 import { buildMessage, guildVars } from '../render.js';
 import { MSG } from '../defaults.js';
 
-/*
- * GitHub: posts new releases, commits, tags, issues and pull requests of any public repository.
- * Uses the GitHub REST API with ETags (an unchanged answer does not count against the limit),
- * GITHUB_TOKEN in .env raises the limit from 60 to 5000 requests per hour.
- */
 
 export const EVENTS = ['release', 'commit', 'tag', 'issue', 'issueClosed', 'pr', 'prMerged'];
 
 const C = { release: '#2ea043', commit: '#6e7681', tag: '#8250df', issue: '#1f883d', issueClosed: '#8250df', pr: '#1f6feb', prMerged: '#8250df' };
-/** Default messages per event (also used when a feed has none). */
 export const GH_MESSAGES = () => ({
   release: MSG('', { enabled: true, color: C.release, author: { name: '{repo}', icon: '{repo.avatar}', url: '{repo.url}' }, title: '🚀 {release.name}', url: '{release.url}', description: '{release.body}', footer: { text: '{release.tag}{prerelease} · von {author}', icon: '{author.avatar}' }, timestamp: true }),
   commit: MSG('', { enabled: true, color: C.commit, author: { name: '{repo} · {branch}', icon: '{repo.avatar}', url: '{repo.url}' }, title: '{commits} neue Commits', url: '{compare.url}', description: '{commits.list}', timestamp: true }),
@@ -25,10 +19,9 @@ export const GH_MESSAGES = () => ({
 
 const state = (gid) => guildData(gid, 'github', () => ({ feeds: {} }));
 const lastRun = new Map();
-const cache = new Map(); // url -> { etag, data }
+const cache = new Map();
 export const rate = { remaining: null, limit: null, reset: null };
 
-/** "owner/name" from "owner/name", a GitHub link (also without https, with www, /tree/<branch>, .git) or git@github.com:owner/name. */
 export function parseRepo(s) {
   return parseRepoLink(s)?.repo || null;
 }
@@ -74,7 +67,6 @@ const cut = (s, n) => { s = String(s || '').replace(/\r/g, '').replace(/<!--[\s\
 const user = (u) => ({ author: u?.login || '', 'author.avatar': u?.avatar_url || '', 'author.url': u?.html_url || '' });
 const isBot = (u, name = '') => u?.type === 'Bot' || /\[bot\]$/i.test(u?.login || name);
 
-/** Everything new in one repository, as { type, key, vars, text } (oldest first). */
 export async function fetchRepo(f) {
   const link = parseRepoLink(f.repo);
   if (!link) throw new Error('Bitte das Repository als besitzer/name oder als GitHub-Link eintragen.');
@@ -158,7 +150,6 @@ async function send(ctx, guildId, f, type, vars) {
   return ch.send(body);
 }
 
-/** Posts a batch of new items: commits are combined into one message, everything else one by one. */
 async function postItems(ctx, guildId, f, items, info) {
   const commits = items.filter((x) => x.type === 'commit');
   for (const it of items.filter((x) => x.type !== 'commit').slice(-5)) await send(ctx, guildId, f, it.type, it.vars);
@@ -203,7 +194,6 @@ export async function checkGuild(ctx, guildId) {
   saveData(guildId, 'github');
 }
 
-/** Panel button: posts the newest item of one kind right now (to see how it looks). */
 export async function postLatest(ctx, guildId, f, type) {
   const ev = type === 'release' ? { release: true, prerelease: true } : { [type]: true };
   const r = await fetchRepo({ ...f, events: ev });

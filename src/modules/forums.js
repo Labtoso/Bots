@@ -1,10 +1,6 @@
 import { ChannelType, Events } from 'discord.js';
 import { buildMessage, guildVars, userVars } from '../render.js';
 
-/*
- * Bugs and update suggestions in forum channels. The status of a post is one of its tags
- * (new, in development, fixed/finished); posts with the admin tag are notes of the team.
- */
 
 export const KINDS = ['bugs', 'suggestions'];
 export const STATUSES = ['new', 'dev', 'done'];
@@ -51,7 +47,6 @@ async function postInfo(ch, cfg, t, { full = false } = {}) {
   return out;
 }
 
-/** Posts of a forum, newest first. `status`: list of statuses to keep (empty = all). */
 export async function listPosts(ctx, gid, kind, { status = [], admin = false, limit = 50 } = {}) {
   const { ch, cfg } = await forumOf(ctx, gid, kind);
   const active = await ch.threads.fetchActive().catch(() => null);
@@ -78,7 +73,6 @@ export async function getPost(ctx, gid, kind, id) {
   return postInfo(ch, cfg, t, { full: true });
 }
 
-/** Moves a post to new / dev / done: swaps the status tag and writes the status message into the post. */
 export async function setStatus(ctx, gid, kind, id, status, { note = '', by = '' } = {}) {
   if (!STATUSES.includes(status)) throw new Error('Status muss new, dev oder done sein.');
   const { ch, cfg } = await forumOf(ctx, gid, kind);
@@ -100,7 +94,6 @@ export async function setStatus(ctx, gid, kind, id, status, { note = '', by = ''
   return postInfo(ch, cfg, t);
 }
 
-/** Creates the tags new / in development / fixed (finished) / admin where they are missing and links them. */
 export async function ensureTags(ctx, gid, kind) {
   const { ch, cfg } = await forumOf(ctx, gid, kind);
   const tags = [...(ch.availableTags || [])];
@@ -127,7 +120,7 @@ function init(client, ctx) {
       const cfg = ctx.cfg(t.guildId)[kind];
       if (!cfg?.enabled || t.parentId !== cfg.channel) continue;
       if (t.ownerId === client.user.id) return;
-      await new Promise((r) => setTimeout(r, 1500)); // the first message of the post has to exist first
+      await new Promise((r) => setTimeout(r, 1500));
       const tags = t.appliedTags || [];
       if (cfg.tags.admin && tags.includes(cfg.tags.admin)) return;
       if (cfg.tagNew && cfg.tags.new && statusOf(cfg, tags) === 'none') {

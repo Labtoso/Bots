@@ -6,10 +6,6 @@ import { ROOT, config } from './config.js';
 import { log } from './log.js';
 import { flushAll } from './store.js';
 
-/*
- * Windows: checks GitHub every 15 minutes and updates itself (Linux does this with the systemd timer).
- * After an update the process ends, the launcher window (AIO.cmd) starts it again within seconds.
- */
 const KEEP = new Set(['.env', 'data', 'logs', 'node', 'node_modules', 'bin', '.version', 'AIO.cmd', 'Uninstall.bat']);
 const versionFile = path.join(ROOT, '.version');
 

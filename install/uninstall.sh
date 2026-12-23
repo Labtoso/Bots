@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Removes the AIO bot service and its files. Caddy stays installed.
-#   curl -fsSL https://bot.labtoso.de/AIO/uninstall.sh | sudo bash
 set -euo pipefail
 DIR="${1:-/opt/aio}"
 [ "$(id -u)" -eq 0 ] || { echo "Please run as root (sudo)."; exit 1; }

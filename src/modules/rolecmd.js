@@ -1,14 +1,9 @@
 import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-/*
- * /role give|remove target role: gives a role to one member, to all members of a role,
- * or to everyone (@everyone). Mass runs go one member after the other (discord.js waits for
- * the rate limits) and the reply shows the progress. /role stop ends a running job.
- */
 
-const jobs = new Map(); // guild id -> { stop, done, total, by }
-const EDIT_EVERY = 3000; // ms between progress edits
-const TOKEN_TIME = 14 * 60_000; // an interaction reply can only be edited for 15 minutes
+const jobs = new Map();
+const EDIT_EVERY = 3000;
+const TOKEN_TIME = 14 * 60_000;
 
 const target = (o) => o.setName('target').setDescription('@everyone, a role or a member').setRequired(true);
 const role = (o) => o.setName('role').setDescription('The role').setRequired(true);
@@ -22,7 +17,6 @@ const commands = [
     .addSubcommand((s) => s.setName('stop').setDescription('Stop the running role job')),
 ];
 
-/** Why the bot or the member may not hand out this role, or '' if it is fine. */
 export function roleProblem(guild, role, member) {
   if (role.id === guild.id) return '@everyone kann nicht vergeben werden.';
   if (role.managed) return 'Diese Rolle gehört zu einer Integration und kann nicht vergeben werden.';
@@ -38,7 +32,6 @@ const bar = (n, total) => {
   return `${'█'.repeat(f)}${'░'.repeat(w - f)} ${n}/${total}`;
 };
 
-/** Changes the role for every member in `members`; `report` is called now and then with the counts. */
 export async function runJob(guild, members, roleId, add, { reason = '', report = async () => {}, job = { stop: false } } = {}) {
   const res = { done: 0, failed: 0, total: members.length, stopped: false };
   let last = Date.now();
@@ -71,7 +64,6 @@ async function command(i, ctx) {
   if (problem) return i.reply({ content: problem, flags: MessageFlags.Ephemeral });
   const reason = `/role ${sub} von ${i.user.username}`;
 
-  // a single member
   const isRole = t && 'position' in t && !('user' in t);
   if (!isRole) {
     const m = t.roles?.cache ? t : await g.members.fetch(t.user?.id || t.id).catch(() => null);
@@ -81,7 +73,6 @@ async function command(i, ctx) {
     return i.reply({ content: `${add ? '✅' : '➖'} <@${m.id}> ${add ? 'hat jetzt' : 'hat nicht mehr'} <@&${r.id}>.`, allowedMentions: { parse: [] } });
   }
 
-  // everyone or the members of a role
   if (ctx.missingIntents?.includes('Server Members Intent')) return i.reply({ content: 'Für viele Mitglieder auf einmal braucht der Bot den „Server Members Intent“: Developer Portal → dein Bot → Bot → Privileged Gateway Intents → Server Members Intent an und speichern. Der Bot merkt das in 2 Minuten selbst und startet neu.', flags: MessageFlags.Ephemeral });
   if (jobs.has(g.id)) return i.reply({ content: 'Es läuft schon ein Rollen-Auftrag. Mit /role stop beenden.', flags: MessageFlags.Ephemeral });
   const job = { stop: false, done: 0, total: 0, by: i.user.id };

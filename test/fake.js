@@ -1,8 +1,6 @@
-/* A small stand-in for a logged-in discord.js client, enough for the API and the panel (tests only). */
 import { ChannelType, Collection } from 'discord.js';
 
 const yes = { has: () => true };
-// like discord.js: only these image sizes are allowed, anything else throws
 const SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
 const img = (o = {}) => { if (o.size !== undefined && !SIZES.includes(o.size)) throw new RangeError(`Invalid size provided: ${o.size}`); return null; };
 
@@ -41,7 +39,6 @@ export function fakeClient() {
   mkChannel('22', 'mod-log', ChannelType.GuildText, '20', 5);
   mkChannel('23', 'Lounge', ChannelType.GuildVoice, '20', 6);
   mkChannel('24', 'Minecraft-Status', ChannelType.GuildVoice, '20', 7);
-  // forum with one post
   const forum = mkChannel('40', 'bugs', ChannelType.GuildForum, '20', 8);
   forum.availableTags = [{ id: 't1', name: 'new', emoji: { name: '📣' } }, { id: 't4', name: 'admin', emoji: { name: '⚡' } }];
   forum.setAvailableTags = async (list) => { forum.availableTags = list.map((t, n) => ({ id: t.id || `tn${n}`, name: t.name, emoji: t.emoji, moderated: t.moderated })); return forum; };

@@ -27,7 +27,6 @@ const row = (gw, ctx, g) => [new ActionRowBuilder().addComponents(
     .setLabel(gw.ended ? 'Beendet' : 'Mitmachen').setDisabled(!!gw.ended),
 )];
 
-/** Starts a giveaway (from the command or the panel). */
 export async function startGiveaway(ctx, guildId, { channel, prize, ms, winners = 1, role = '', description = '', host = null }) {
   const ch = await ctx.channel(channel);
   if (!ch?.isTextBased?.()) throw new Error('Bitte einen Textkanal wählen.');

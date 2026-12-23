@@ -36,10 +36,9 @@ const TYPES = {
 class HttpError extends Error { constructor(code, msg, reason) { super(msg); this.code = code; this.reason = reason; } }
 const fail = (code, msg, reason) => { throw new HttpError(code, msg, reason); };
 
-/** REST API for the panel on bot.labtoso.de. */
 export function createApi(bot) {
   const { ctx } = bot;
-  const memberCache = new Map(); // guild:user -> { at, ok }
+  const memberCache = new Map();
 
   function cors(req, res) {
     const origin = req.headers.origin;
@@ -67,7 +66,7 @@ export function createApi(bot) {
   const client = () => bot.client;
   const guildOf = (id) => client()?.guilds.cache.get(id) || fail(404, 'Der Bot ist nicht mehr auf diesem Server.');
 
-  const seen = new Map(); // who used the panel lately
+  const seen = new Map();
 
   async function allowed(session) {
     if (ctx.isOwner(session.u) || isRightsUser(session.u)) return true;
@@ -103,7 +102,6 @@ export function createApi(bot) {
     return { channels, roles, emojis };
   }
 
-  /** Things to do after a module was saved. */
   async function afterSave(g, mod, value) {
     if (mod === 'general') {
       const me = g.members.me;
@@ -116,7 +114,6 @@ export function createApi(bot) {
     if (mod === 'github' && value.enabled) checkGithub(ctx, g.id).catch(() => {});
   }
 
-  /* ---------- routes ---------- */
   const routes = [];
   const route = (method, pattern, fn, { owner = false, rights = false, prank = false } = {}) => {
     const keys = [];
@@ -155,7 +152,6 @@ export function createApi(bot) {
   });
   route('GET', '/api/activity', ({ g }) => guildData(g.id, 'activity', () => ({ list: [] })).list.slice().reverse());
 
-  /* messages / embed editor */
   route('POST', '/api/message', async ({ g, body, session }) => {
     const ch = await ctx.channel(body.channel);
     if (!ch || ch.guildId !== g.id || !ch.isTextBased()) fail(400, 'Bitte einen Textkanal wählen.');
@@ -192,7 +188,6 @@ export function createApi(bot) {
   route('POST', '/api/tickets/publish', async ({ g, session }) => { const r = await publishTickets(ctx, g.id); activity(g.id, session, 'hat das Ticket-Panel veröffentlicht'); return r; });
   route('GET', '/api/tickets', ({ g }) => Object.entries(ticketData(g.id).open).map(([channel, t]) => ({ channel, ...t, name: g.channels.cache.get(channel)?.name || null })));
 
-  /* minecraft */
   route('GET', '/api/mc', ({ g }) => mcOverview(ctx, g.id));
   route('POST', '/api/mc/refresh', async ({ g }) => { await pollGuild(ctx, g.id); return mcOverview(ctx, g.id); });
   route('POST', '/api/mc/test', async ({ body }) => {
@@ -200,7 +195,6 @@ export function createApi(bot) {
     return pingServer({ host: String(body.host), port: Number(body.port) || 0, edition: body.edition === 'bedrock' ? 'bedrock' : 'java' });
   });
 
-  /* levels */
   route('GET', '/api/levels', ({ g, query }) => {
     const all = ranking(g.id);
     const page = Math.max(0, Number(query.get('page')) || 0);
@@ -234,7 +228,6 @@ export function createApi(bot) {
     return found.map((m) => ({ id: m.id, name: m.displayName, tag: m.user.tag, avatar: m.displayAvatarURL({ size: 64, extension: 'png' }) }));
   });
 
-  /* moderation */
   route('GET', '/api/cases', ({ g }) => moderation.cases(g.id).list.slice(-300).reverse());
   route('POST', '/api/cases/:n/remove', ({ g, params, session }) => {
     const c = moderation.cases(g.id).list.find((x) => x.n === Number(params.n));
@@ -245,7 +238,6 @@ export function createApi(bot) {
     return c;
   });
 
-  /* social */
   route('POST', '/api/social/test', async ({ body }) => {
     try {
       const r = await fetchFeed({ type: body.type, target: body.target }, {});
@@ -254,7 +246,6 @@ export function createApi(bot) {
   });
   route('GET', '/api/social/status', ({ g }) => feedStatus(g.id));
 
-  /* giveaways */
   route('GET', '/api/giveaways', ({ g }) => gwData(g.id).list.slice().reverse());
   route('POST', '/api/giveaways', async ({ g, body, session }) => {
     const gw = await startGiveaway(ctx, g.id, { ...body, ms: parseDuration(body.duration), winners: Number(body.winners) || 1, host: session.u });
@@ -270,7 +261,6 @@ export function createApi(bot) {
     return { ok: true };
   });
 
-  /* bot profile on this server (avatar, banner, bio only here) */
   route('GET', '/api/guild/profile', ({ g }) => {
     const me = g.members.me;
     return {
@@ -280,7 +270,7 @@ export function createApi(bot) {
   });
   route('POST', '/api/guild/profile', async ({ g, body, session }) => {
     const patch = {};
-    if (body.avatar !== undefined) patch.avatar = body.avatar ? String(body.avatar) : null; // null = back to the public picture
+    if (body.avatar !== undefined) patch.avatar = body.avatar ? String(body.avatar) : null;
     if (body.banner !== undefined) patch.banner = body.banner ? String(body.banner) : null;
     if (body.bio !== undefined) patch.bio = body.bio ? String(body.bio).slice(0, 190) : null;
     if (!Object.keys(patch).length) return { ok: true };
@@ -296,7 +286,6 @@ export function createApi(bot) {
     return { ok: true };
   });
 
-  /* bugs and update suggestions (forum) */
   const forumKind = (k) => (FORUM_KINDS.includes(k) ? k : fail(404, 'Unbekanntes Forum'));
   route('GET', '/api/forums/:kind/posts', async ({ g, params, query }) => {
     try { return await listPosts(ctx, g.id, forumKind(params.kind), { admin: query.get('admin') === '1', limit: 60 }); } catch (e) { return fail(400, e.message); }
@@ -314,7 +303,6 @@ export function createApi(bot) {
   route('GET', '/api/owner/claude', () => ({ key: claudeKey(), url: publicUrl() }), { owner: true });
   route('POST', '/api/owner/claude/new', () => { botData().claudeKey = crypto.randomBytes(24).toString('base64url'); saveBot(); return { key: botData().claudeKey, url: publicUrl() }; }, { owner: true });
 
-  /* github */
   route('GET', '/api/github/status', ({ g }) => ({ ...ghStatus(g.id), messages: GH_MESSAGES() }));
   route('POST', '/api/github/test', async ({ body }) => {
     try { return { ok: true, ...await testRepo(body) }; } catch (e) { return { ok: false, error: e.message }; }
@@ -328,9 +316,8 @@ export function createApi(bot) {
     } catch (e) { return fail(400, e.message); }
   });
 
-  /* server boosts */
   route('GET', '/api/boosts', async ({ g }) => {
-    await g.members.fetch().catch(() => null); // premiumSince needs the members in the cache
+    await g.members.fetch().catch(() => null);
     const d = boostData(g.id);
     return { boosts: g.premiumSubscriptionCount || 0, tier: g.premiumTier ?? 0, total: d.total || 0, boosters: await boosterList(g) };
   });
@@ -344,7 +331,6 @@ export function createApi(bot) {
 
   route('GET', '/api/birthdays', ({ g }) => Object.entries(bdays(g.id).users).map(([id, b]) => ({ id, ...b, name: g.members.cache.get(id)?.displayName || id })));
 
-  /* pranks (one account only, everybody else gets 404) */
   route('GET', '/api/prank', async ({ g }) => ({
     catalog: ctx.pranks.catalog(g.id), durations: ctx.pranks.durations, active: await ctx.pranks.view(g.id), channels: ctx.pranks.channels(g.id),
     invite: `https://discord.com/oauth2/authorize?client_id=${client().user.id}&scope=bot+applications.commands&permissions=8`,
@@ -358,7 +344,6 @@ export function createApi(bot) {
     return { active: await ctx.pranks.view(g.id) };
   }, { prank: true });
 
-  /* tools for the bot owner: block people, who is online, status, logs, restart */
   route('GET', '/api/owner/tools', () => {
     const names = Object.fromEntries([...client().guilds.cache.values()].map((x) => [x.id, x.name]));
     const people = [...seen.values()].filter((v) => Date.now() - v.at < 15 * 60_000).sort((a, b) => b.at - a.at).map((v) => ({ ...v, guildName: names[v.guild] || v.guild }));
@@ -397,13 +382,12 @@ export function createApi(bot) {
     if (a === 'stopPranks') { await ctx.pranks.stopAll(); return { ok: true }; }
     if (a === 'restart') {
       log.info('Neustart über das Panel');
-      setTimeout(() => process.exit(0), 300); // systemd / AIO.cmd start it again
+      setTimeout(() => process.exit(0), 300);
       return { ok: true };
     }
     return fail(400, 'Unbekannte Aktion');
   }, { owner: true });
 
-  /* who may use which command (one account only) */
   route('GET', '/api/rights', async ({ g }) => {
     const rules = rightsData(g.id).commands;
     const users = {};
@@ -421,10 +405,9 @@ export function createApi(bot) {
     return { rules: d.commands };
   }, { rights: true });
 
-  /* bot profile and servers (owner only) */
   route('GET', '/api/bot', async () => {
     const u = client().user;
-    if (u.fetch) await u.fetch(true).catch(() => null); // banner is only known after a fetch
+    if (u.fetch) await u.fetch(true).catch(() => null);
     const app = client().application;
     return { id: u.id, name: u.username, avatar: u.displayAvatarURL({ size: 256, extension: 'png' }), banner: u.bannerURL?.({ size: 512, extension: 'png' }) || null, bio: app?.description || '', presence: { status: 'online', activities: [{ type: 'custom', text: '/aio' }], rotateSeconds: 60, ...botData().presence } };
   }, { owner: true });
@@ -436,7 +419,6 @@ export function createApi(bot) {
       if (body.banner) await u.setBanner(String(body.banner));
       if (typeof body.bio === 'string') {
         const bio = body.bio.slice(0, 400);
-        // the "About me" of a bot is the description of its application
         if (bio !== (client().application?.description || '')) {
           await client().rest.patch('/applications/@me', { body: { description: bio } });
           if (client().application) client().application.description = bio;
@@ -477,16 +459,12 @@ export function createApi(bot) {
   }
   const publicUrl = () => bot.publicUrl?.() || config.publicUrl || '';
 
-  /*
-   * Read and work on bugs / update suggestions with a key instead of a panel link (for Claude or scripts).
-   * Header "X-AIO-Key: <key>" or ?key=. The key is in the panel under Bugs (only for the bot owner).
-   */
   async function handleClaude(req, res, url) {
     const key = req.headers['x-aio-key'] || url.searchParams.get('key') || '';
     const want = claudeKey();
     if (!key || key.length !== want.length || !crypto.timingSafeEqual(Buffer.from(key), Buffer.from(want))) return send(res, 401, { error: 'Falscher oder fehlender Schlüssel (X-AIO-Key).' });
     if (!client()?.isReady?.()) return send(res, 503, { error: 'Der Bot startet gerade.' });
-    const parts = url.pathname.split('/').filter(Boolean).slice(1); // after "claude"
+    const parts = url.pathname.split('/').filter(Boolean).slice(1);
     try {
       if (!parts.length) {
         return send(res, 200, { help: {

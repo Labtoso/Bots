@@ -1,6 +1,5 @@
 import { EMBED } from './defaults.js';
 
-/* Placeholders like {user} and turning a dashboard message into a Discord message. */
 
 export function fill(str, vars = {}) {
   if (typeof str !== 'string' || !str) return '';
@@ -42,7 +41,6 @@ export function colorInt(c) {
 const url = (u) => (/^https?:\/\/\S+$/i.test(u || '') ? u : null);
 const cut = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-/** Combines an embed with its style profile and fills in the placeholders. */
 export function buildEmbed(e, vars, profiles = [], fallbackProfile = '') {
   e = { ...EMBED(), ...(e || {}) };
   const p = profiles.find((x) => x.id === (e.profile || fallbackProfile)) || profiles.find((x) => x.id === fallbackProfile) || {};
@@ -69,10 +67,6 @@ export function buildEmbed(e, vars, profiles = [], fallbackProfile = '') {
   return visible ? out : null;
 }
 
-/**
- * Turns a stored message ({ content, embed }) into options for channel.send().
- * `cfg` is the server config (for the style profiles). Returns null when there is nothing to send.
- */
 export function buildMessage(msg, vars = {}, cfg = null) {
   if (!msg) return null;
   if (typeof msg === 'string') msg = { content: msg };
@@ -91,7 +85,6 @@ export function buildMessage(msg, vars = {}, cfg = null) {
   return { content: content || undefined, embeds, allowedMentions: { parse: ['users', 'roles', 'everyone'] } };
 }
 
-/** A quick embed in the server's default style (answers of commands, logs). */
 export function styled(cfg, { title, description, color, fields, footer, thumbnail } = {}) {
   const e = buildEmbed({
     enabled: true, title, description, color: color || '', fields: fields || [], thumbnail: thumbnail || '',
@@ -100,7 +93,6 @@ export function styled(cfg, { title, description, color, fields, footer, thumbna
   return e || { description: description || title || '-' };
 }
 
-/** Discord embed (from a message) back into the editor format. */
 export function embedToEditor(e) {
   const hex = (n) => (typeof n === 'number' ? `#${n.toString(16).padStart(6, '0')}` : '');
   return {
@@ -121,7 +113,6 @@ export function duration(ms) {
   return `${Math.floor(h / 24)} Tage`;
 }
 
-/** "10m", "2h", "1d 3h", "90" (minutes) -> milliseconds */
 export function parseDuration(s) {
   s = String(s || '').trim().toLowerCase();
   if (/^\d+$/.test(s)) return Number(s) * 60000;

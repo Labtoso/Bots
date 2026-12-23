@@ -2,12 +2,10 @@ import { Events, MessageType } from 'discord.js';
 import { buildMessage, guildVars, userVars } from '../render.js';
 import { guildData, saveData } from '../store.js';
 
-/* Server boosts: thank-you message, DM, extra roles for boosters, message when a boost ends. */
 
 const BOOST_TYPES = new Set([MessageType.GuildBoost, MessageType.GuildBoostTier1, MessageType.GuildBoostTier2, MessageType.GuildBoostTier3]);
-const recent = new Map(); // guild:user -> time of the last thank-you (a boost fires member update and system message)
+const recent = new Map();
 
-/** Roles a booster gets: for everyone, for this person, and from a number of boosts on. */
 export function boosterRoles(cfg, userId, count = 1) {
   const out = new Set(cfg.roles || []);
   for (const x of cfg.memberRoles || []) if (String(x.user) === String(userId)) (x.roles || []).forEach((r) => out.add(r));
@@ -27,7 +25,6 @@ export function boostVars(guild, user, member) {
   };
 }
 
-/** Thank-you for a new boost. `test` sends it without counting (button in the panel). */
 export async function onBoost(ctx, member, { test = false } = {}) {
   const g = member.guild;
   const all = ctx.cfg(g.id);
@@ -72,7 +69,6 @@ async function onUnboost(ctx, member) {
   if (cfg.logChannel) await ctx.logTo(g.id, cfg.logChannel, { title: 'Boost beendet', description: `<@${member.id}> boostet den Server nicht mehr. Jetzt ${vars.boosts} Boosts.`, color: '#94a3b8' });
 }
 
-/** Current boosters of a server (for the panel). */
 export async function boosterList(g) {
   const d = boostData(g.id);
   const members = g.members.cache.filter((m) => m.premiumSinceTimestamp);
@@ -84,13 +80,12 @@ export async function boosterList(g) {
 
 function init(client, ctx) {
   client.on(Events.GuildMemberUpdate, async (oldM, newM) => {
-    if (oldM.partial) return; // without the old state we cannot tell
+    if (oldM.partial) return;
     const before = oldM.premiumSinceTimestamp || null;
     const after = newM.premiumSinceTimestamp || null;
     if (!before && after) await onBoost(ctx, newM).catch((e) => ctx.log.warn('Boost:', e.message));
     else if (before && !after) await onUnboost(ctx, newM).catch((e) => ctx.log.warn('Boost end:', e.message));
   });
-  // a member who already boosts and boosts again only shows up as a system message
   client.on(Events.MessageCreate, async (msg) => {
     if (!msg.guild || !BOOST_TYPES.has(msg.type)) return;
     const member = msg.member || await msg.guild.members.fetch(msg.author.id).catch(() => null);

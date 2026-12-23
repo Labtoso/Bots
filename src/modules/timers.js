@@ -1,7 +1,6 @@
 import { guildData, saveData } from '../store.js';
 import { guildVars } from '../render.js';
 
-/* Scheduled messages: every X minutes, daily, on certain weekdays or once. Times use TZ (.env). */
 
 const runs = (gid) => guildData(gid, 'timers', () => ({ last: {} }));
 const today = () => new Date().toLocaleDateString('sv-SE');

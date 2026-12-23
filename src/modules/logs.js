@@ -56,7 +56,7 @@ function init(client, ctx) {
       const logs = await ban.guild.fetchAuditLogs({ type: AuditLogEvent.MemberBanAdd, limit: 1 });
       const e = logs.entries.first();
       if (e && e.target?.id === ban.user.id) by = `\nVon <@${e.executor.id}>${e.reason ? `: ${e.reason}` : ''}`;
-    } catch { /* no audit log access */ }
+    } catch { }
     post(ban.guild, 'memberBan', { title: 'Mitglied gebannt', color: '#b91c1c', description: `<@${ban.user.id}> (${ban.user.tag})${by}` });
   });
   client.on(Events.GuildBanRemove, (ban) => post(ban.guild, 'memberUnban', { title: 'Bann aufgehoben', color: '#22c55e', description: `<@${ban.user.id}> (${ban.user.tag})` }));

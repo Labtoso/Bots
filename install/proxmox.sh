@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# AIO bot for Proxmox VE: creates a Debian LXC container and installs the bot inside.
-# Run in the Proxmox host shell (Datacenter -> your node -> Shell) as root:
-#
-#   bash -c "$(curl -fsSL https://bot.labtoso.de/AIO/proxmox.sh)"
-#
-# If the Msik music bot already runs in a container, AIO is installed into that container (no new one)
-# and the container is renamed to "Bots". Run it again to update (keeps everything).
-# AIO_NEW=1 bash -c "$(curl ...)" always creates a new container.
 set -Eeuo pipefail
 export LANG=C.UTF-8 LC_ALL=C.UTF-8 LANGUAGE=
 
@@ -34,10 +26,6 @@ secret() { whiptail --backtitle "$TITLE" --title "$1" --passwordbox "$2" 13 72 3
 yesno()  { whiptail --backtitle "$TITLE" --title "$1" --yesno "$2" 11 70; }
 num()    { [[ "$1" =~ ^[0-9]+$ ]] || die "$2 must be a number (got \"$1\")."; }
 
-# ---------- Notes in the Proxmox UI ----------
-# A helper on the host writes the current backend address into the container's Notes
-# (container -> Summary). A timer refreshes it every 2 minutes, the free tunnel changes its address on restarts.
-# The helper is shared with the Msik music bot, so a container that runs both shows both addresses.
 install_notes() {
   local tmp; tmp=$(mktemp)
   curl -fsSL "$NOTES_URL" -o "$tmp" || { rm -f "$tmp"; die "Could not download the notes helper ($NOTES_URL)."; }
@@ -81,16 +69,13 @@ show_backend() { # waits for the address, writes the Notes and prints all links 
   /usr/local/bin/bot-notes --print "$id"
 }
 
-# exactly 2 cores (or fewer when the host has fewer); RAM stays as it is
 cores_for() { local n; n=$(nproc 2>/dev/null || echo 2); echo $(( n < 2 ? n : 2 )); }
 
-# ---------- find containers that already run a bot ----------
 has_tag() { pct config "$1" 2>/dev/null | sed -n 's/^tags: *//p' | tr ';,' '  ' | grep -qw "$2"; }
 add_tag() { # add_tag CTID TAG (keeps the other tags)
   local t; t=$(pct config "$1" | sed -n 's/^tags: *//p')
   has_tag "$1" "$2" || pct set "$1" --tags "${t:+$t;}$2"
 }
-# A container with both bots is called "Bots" (hostname = name in the Proxmox tree)
 name_bots() {
   [ "$(pct config "$1" | awk '/^hostname:/ {print $2}')" = Bots ] && return 0
   pct set "$1" --hostname Bots
@@ -106,9 +91,7 @@ while read -r id _ name; do
   elif has_tag "$id" msik; then msik_cts+=("$id" "$name"); fi
 done < <(pct list 2>/dev/null | awk 'NR>1 {print $1, $2, $NF}')
 
-# AIO_NEW=1 always creates a new container
 if [ "${AIO_NEW:-0}" != 1 ] && [ "${#aio_cts[@]}" -gt 0 ]; then
-  # rerun = update, no questions
   if [ "${#aio_cts[@]}" -eq 2 ]; then CT="${aio_cts[0]}"; else
     CT=$(whiptail --backtitle "$TITLE" --title "Update" --menu "AIO runs in several containers. Which one should be updated?" 15 64 6 "${aio_cts[@]}" 3>&1 1>&2 2>&3) || cancel
   fi
@@ -146,7 +129,6 @@ ask_token() { # sets TOKEN and BOTNAME
 
 install_aio() { # install_aio CTID NAME ARGS... -> runs the Linux installer inside the container
   local ct="$1" name="$2" tmp; shift 2
-  # The token goes in via a root-only file, so it never shows up in the host's process list.
   tmp=$(mktemp); chmod 600 "$tmp"
   printf 'TOKEN=%q\nDOMAIN=%q\n' "$TOKEN" "${DOMAIN:-}" > "$tmp"
   pct push "$ct" "$tmp" /root/.aio-setup --perms 600
@@ -172,7 +154,6 @@ finish() { # finish CTID
   echo "  Update:  run this script again (or it updates itself every 15 minutes)"
 }
 
-# ---------- the music bot is already here: install AIO next to it ----------
 if [ "${AIO_NEW:-0}" != 1 ] && [ "${#msik_cts[@]}" -gt 0 ]; then
   if [ "${#msik_cts[@]}" -eq 2 ]; then CT="${msik_cts[0]}"; else
     CT=$(whiptail --backtitle "$TITLE" --title "Msik found" --menu "The Msik music bot runs in several containers. Install AIO into which one?" 15 64 6 "${msik_cts[@]}" 3>&1 1>&2 2>&3) || cancel
@@ -193,7 +174,6 @@ if [ "${AIO_NEW:-0}" != 1 ] && [ "${#msik_cts[@]}" -gt 0 ]; then
   exit 0
 fi
 
-# ---------- defaults ----------
 CTID=$(pvesh get /cluster/nextid)
 HN="aio"; CORES=$(cores_for); RAM=512; DISK=4; BRIDGE="vmbr0"; NET="dhcp"; GATE=""; VLAN=""; PW=""
 UNPRIV=1; AUTOUPDATE=1; DOMAIN=""; DNS=""
@@ -287,7 +267,6 @@ say "Network ready"
 
 info "Preparing Debian"
 pct exec "$CTID" -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null && apt-get -y -qq -o Dpkg::Use-Pty=0 upgrade >/dev/null 2>&1 && apt-get install -y -qq -o Dpkg::Use-Pty=0 curl ca-certificates >/dev/null 2>&1"
-# same time zone as the host, for scheduled messages and birthdays
 HOST_TZ=$(cat /etc/timezone 2>/dev/null || timedatectl show -p Timezone --value 2>/dev/null || true)
 [ -n "$HOST_TZ" ] && pct exec "$CTID" -- bash -c "ln -sf /usr/share/zoneinfo/$HOST_TZ /etc/localtime && echo $HOST_TZ > /etc/timezone" 2>/dev/null || true
 say "Debian up to date"

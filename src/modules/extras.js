@@ -3,9 +3,7 @@ import { guildData, saveData } from '../store.js';
 import { fill, guildVars, userVars } from '../render.js';
 import { parseEmoji } from './reactionroles.js';
 
-/* Starboard, statistic channels, join-to-create voice channels and polls. */
 
-/* ---------- starboard ---------- */
 const stars = (gid) => guildData(gid, 'starboard', () => ({ posts: {} }));
 
 async function onStar(ctx, reaction) {
@@ -42,7 +40,6 @@ async function onStar(ctx, reaction) {
   }
 }
 
-/* ---------- statistic channels ---------- */
 const lastName = new Map();
 export function counterVars(g) {
   const humans = g.members.cache.filter((m) => !m.user.bot).size;
@@ -65,13 +62,11 @@ async function updateCounters(ctx, g) {
   }
 }
 
-/* ---------- join to create ---------- */
 const temp = () => guildData('_global', 'tempvoice', () => ({ channels: {} }));
 async function onVoice(ctx, o, n) {
   const g = n.guild;
   const cfg = ctx.cfg(g.id).tempvoice;
   const t = temp();
-  // left a temp channel that is empty now
   if (o.channelId && t.channels[o.channelId] && o.channelId !== n.channelId) {
     const ch = o.channel || await ctx.channel(o.channelId);
     if (!ch || ch.members.size === 0) {
@@ -94,7 +89,6 @@ async function onVoice(ctx, o, n) {
   await n.member.voice.setChannel(ch).catch(() => ch.delete().catch(() => {}));
 }
 
-/* ---------- polls ---------- */
 const commands = [
   new SlashCommandBuilder().setName('umfrage').setDescription('Startet eine Umfrage').setDefaultMemberPermissions(P.ManageMessages).setDMPermission(false)
     .addStringOption((o) => o.setName('frage').setDescription('Die Frage').setRequired(true).setMaxLength(300))
@@ -121,7 +115,6 @@ function init(client, ctx) {
 }
 
 function ready(ctx) {
-  // members once, so humans/bots can be counted
   (async () => {
     for (const g of ctx.client.guilds.cache.values()) {
       if (ctx.cfg(g.id).counters.enabled && !ctx.missingIntents.includes('Server Members Intent')) await g.members.fetch().catch(() => {});
@@ -130,7 +123,6 @@ function ready(ctx) {
   const run = async () => { for (const g of ctx.client.guilds.cache.values()) await updateCounters(ctx, g).catch(() => {}); };
   setTimeout(run, 15_000);
   setInterval(run, 10 * 60_000);
-  // temp channels left over from before a restart
   setTimeout(async () => {
     const t = temp();
     for (const id of Object.keys(t.channels)) {

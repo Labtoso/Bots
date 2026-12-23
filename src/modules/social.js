@@ -2,7 +2,6 @@ import { config } from '../config.js';
 import { guildData, saveData } from '../store.js';
 import { buildMessage, guildVars } from '../render.js';
 
-/* Alerts for new YouTube videos, Twitch/Kick streams, Reddit/Bluesky posts and any RSS feed. No API keys needed. */
 
 const UA = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'en' };
 const state = (gid) => guildData(gid, 'social', () => ({ feeds: {} }));
@@ -24,7 +23,6 @@ const decode = (s) => String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1
   .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).trim();
 const tag = (xml, t) => { const m = xml.match(new RegExp(`<${t}(?:\\s[^>]*)?>([\\s\\S]*?)</${t}>`, 'i')); return m ? decode(m[1]) : ''; };
 
-/** Items of an RSS or Atom feed, newest first as the feed lists them. */
 export function parseFeed(xml) {
   const blocks = [...xml.matchAll(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi)].map((m) => m[0]);
   return blocks.map((b) => {
@@ -67,7 +65,6 @@ async function twitchLive(login) {
   return { live, id: live ? `live-${new Date().toISOString().slice(0, 13)}` : null, title, thumb: `https://static-cdn.jtvnw.net/previews-ttv/live_user_${login.toLowerCase()}-640x360.jpg` };
 }
 
-/** Looks at one feed. Returns { items: [...], live?: bool } */
 export async function fetchFeed(f, st = {}) {
   const target = String(f.target || '').trim();
   if (!target) throw new Error('Kein Ziel eingetragen');

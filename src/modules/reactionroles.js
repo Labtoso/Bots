@@ -43,7 +43,6 @@ function components(panel) {
   return [];
 }
 
-/** Posts the panel (or updates the posted message) and remembers its message ID. */
 export async function publish(ctx, guildId, panelId) {
   const all = ctx.cfg(guildId);
   const cfg = all.reactionroles;

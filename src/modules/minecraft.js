@@ -3,10 +3,10 @@ import { guildData, saveData } from '../store.js';
 import { buildMessage, colorInt, fill, guildVars } from '../render.js';
 import { pingServer } from './mcping.js';
 
-const live = new Map(); // guildId -> Map(serverId -> status)
-const lastPoll = new Map(); // guildId -> time
-const renamed = new Map(); // channelId -> { at, name }
-const cache = new Map(); // edition:host:port -> { at, result } (servers shared by several Discord servers)
+const live = new Map();
+const lastPoll = new Map();
+const renamed = new Map();
+const cache = new Map();
 
 const DAY = 864e5;
 const hist = (gid) => guildData(gid, 'minecraft', () => ({ servers: {}, statusMessage: null }));
@@ -50,7 +50,6 @@ function serverVars(s, st) {
   };
 }
 
-/** The status embed with one field per server. */
 export function statusEmbed(ctx, guildId, only = null) {
   const cfg = ctx.cfg(guildId).minecraft;
   const st = statusOf(guildId);
@@ -152,7 +151,6 @@ export async function pollGuild(ctx, guildId) {
     if (r.online) x = { ...r, fails: 0, checkedAt: Date.now() };
     else {
       const fails = (prev?.fails || 0) + 1;
-      // a short hiccup does not count as offline yet
       x = prev?.online && fails < cfg.offlineAfter ? { ...prev, fails, checkedAt: Date.now() } : { online: false, error: r.error, players: 0, max: prev?.max || 0, list: [], fails, checkedAt: Date.now() };
     }
     st.set(s.id, x);
@@ -163,7 +161,6 @@ export async function pollGuild(ctx, guildId) {
   await updateCounters(ctx, guildId);
 }
 
-/** Data for the panel: live status plus history. */
 export function overview(ctx, guildId) {
   const cfg = ctx.cfg(guildId).minecraft;
   const st = statusOf(guildId);
@@ -172,7 +169,6 @@ export function overview(ctx, guildId) {
     const x = st.get(s.id) || null;
     const hh = h[s.id] || { events: [], samples: [] };
     const weekAgo = Date.now() - 7 * DAY;
-    // online share of the last 24 h and 7 days
     const uptime = (from) => {
       let on = 0; let state = null; let t = from;
       for (const e of hh.events) {

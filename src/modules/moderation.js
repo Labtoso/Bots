@@ -45,7 +45,6 @@ const commands = [
   new SlashCommandBuilder().setName('unlock').setDescription('Entsperrt diesen Kanal').setDefaultMemberPermissions(P.ManageChannels).setDMPermission(false),
 ];
 
-/** Adds a case, posts it in the mod log and returns it. Used by commands, Auto-Mod and the panel. */
 export async function addCase(ctx, guild, { type, target, mod, reason, ms = 0 }) {
   const d = cases(guild.id);
   const c = {
@@ -74,7 +73,6 @@ async function dm(ctx, guild, target, type, reason, ms) {
   if (body) await target.send(body).catch(() => {});
 }
 
-/** Carries out one action. Throws with a readable message when it is not possible. */
 export async function punish(ctx, guild, { type, target, member, mod, reason, ms, deleteSeconds = 0 }) {
   member = member || await guild.members.fetch(target.id).catch(() => null);
   const audit = `${mod ? (mod.tag || mod.username) : 'Auto-Mod'}: ${reason || 'kein Grund'}`.slice(0, 500);
@@ -226,7 +224,6 @@ async function command(i, ctx) {
 }
 
 function ready(ctx) {
-  // ends temporary bans
   setInterval(async () => {
     for (const g of ctx.client.guilds.cache.values()) {
       const d = cases(g.id);

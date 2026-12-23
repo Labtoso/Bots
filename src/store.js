@@ -4,11 +4,7 @@ import { config } from './config.js';
 import { log } from './log.js';
 import { DEFAULTS, merge } from './defaults.js';
 
-/*
- * Small JSON storage. Every file is kept in memory and written shortly after a change
- * (atomic: temp file + rename). Enough for many servers and needs no database.
- */
-const docs = new Map(); // file -> { data, timer }
+const docs = new Map();
 
 function fileFor(name) { return path.join(config.dataDir, `${name}.json`); }
 
@@ -22,7 +18,6 @@ function writeNow(file, doc) {
   } catch (e) { log.warn('Speichern fehlgeschlagen:', file, e.message); }
 }
 
-/** Returns the stored object for `name` (e.g. "guilds/123"), created from `init()` when missing. */
 export function doc(name, init = () => ({})) {
   const file = fileFor(name);
   let d = docs.get(file);
@@ -35,7 +30,6 @@ export function doc(name, init = () => ({})) {
   return d.data;
 }
 
-/** Marks a document as changed, it is written within a second. */
 export function touch(name) {
   const file = fileFor(name);
   const d = docs.get(file);
@@ -56,9 +50,7 @@ export function flushAll() {
 }
 process.on('exit', flushAll);
 
-/* ---------- per server ---------- */
 
-/** Module settings of a server, always complete (missing keys come from the defaults). */
 const normalized = new Set();
 export function guildConfig(guildId) {
   const name = `guilds/${guildId}/config`;
@@ -82,12 +74,10 @@ export function saveModule(guildId, mod, value) {
   return raw[mod];
 }
 
-/** Free-form data of a module on a server (XP, cases, history ...). */
 export function guildData(guildId, kind, init = () => ({})) {
   return doc(`guilds/${guildId}/${kind}`, init);
 }
 export function saveData(guildId, kind) { touch(`guilds/${guildId}/${kind}`); }
 
-/** Settings that belong to the whole bot (profile, status). */
 export function botData() { return doc('bot', () => ({})); }
 export function saveBot() { touch('bot'); }

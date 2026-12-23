@@ -2,7 +2,6 @@ import { Events, MessageFlags, PermissionFlagsBits as P, SlashCommandBuilder } f
 import { guildData, saveData } from '../store.js';
 import { buildMessage, guildVars, userVars } from '../render.js';
 
-/** XP needed to get from level l to l + 1. */
 export const need = (l) => 5 * l * l + 50 * l + 100;
 export function levelOf(xp) {
   let l = 0;
@@ -36,7 +35,6 @@ async function applyRewards(ctx, guild, member, level) {
   if (remove.length) await member.roles.remove(remove, `Level ${level}`).catch(() => {});
 }
 
-/** Gives XP and handles level-ups. `channel` is where the user was active (for announcements). */
 export async function giveXp(ctx, guild, member, amount, channel = null) {
   const all = ctx.cfg(guild.id);
   const cfg = all.levels;
@@ -132,7 +130,6 @@ function init(client, ctx) {
 }
 
 function ready(ctx) {
-  // voice XP: once a minute for everyone talking with at least one other person
   setInterval(() => {
     for (const g of ctx.client.guilds.cache.values()) {
       const cfg = ctx.cfg(g.id).levels;

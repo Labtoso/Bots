@@ -28,7 +28,6 @@ async function open(i, ctx) {
   const cfg = all.tickets;
   if (!cfg.enabled) return i.reply({ content: 'Tickets sind gerade aus.', flags: MessageFlags.Ephemeral });
   const d = ticketData(i.guildId);
-  // forget tickets whose channel is gone
   for (const id of Object.keys(d.open)) if (!i.guild.channels.cache.has(id)) delete d.open[id];
   const mine = Object.entries(d.open).filter(([, t]) => t.user === i.user.id);
   if (mine.length >= Math.max(1, cfg.maxOpen)) return i.reply({ content: `Du hast schon ein offenes Ticket: <#${mine[0][0]}>`, flags: MessageFlags.Ephemeral });

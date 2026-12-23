@@ -19,10 +19,8 @@ export const ACTIVITY = { playing: ActivityType.Playing, listening: ActivityType
 
 export function createBot(opts = {}) {
   if (!config.token && !opts.client) throw new Error('DISCORD_TOKEN fehlt (in .env eintragen).');
-  let client = opts.client || null; // a prepared client is only used by the tests
+  let client = opts.client || null;
   let publicUrl = '';
-  // Everything under "Nur für dich" (bot profile, servers, tools, rights, pranks) belongs to exactly one Discord account.
-  // Neither OWNER_ID nor the owner of the Discord application changes that.
   const owners = new Set([PRANK_USER]);
   const missingIntents = [];
   const pranks = createPranks({
@@ -43,7 +41,6 @@ export function createBot(opts = {}) {
       if (!id) return null;
       return client.channels.cache.get(id) || client.channels.fetch(id).catch(() => null);
     },
-    /** Sends a dashboard message ({ content, embed }) with placeholders into a channel. */
     async sendMessage(channelId, msg, vars, guildId, extra = {}) {
       const ch = await ctx.channel(channelId);
       if (!ch?.isTextBased?.()) return null;
@@ -51,7 +48,6 @@ export function createBot(opts = {}) {
       if (!body && !extra.components && !extra.files) return null;
       return ch.send({ ...(body || {}), ...extra }).catch((e) => { log.warn(`Senden in #${ch.name || channelId}:`, e.message); return null; });
     },
-    /** Posts an embed in the server style into a log channel. */
     async logTo(guildId, channelId, embed) {
       if (!channelId) return;
       const ch = await ctx.channel(channelId);
@@ -59,11 +55,9 @@ export function createBot(opts = {}) {
       await ch.send({ embeds: [styled(guildConfig(guildId), embed)], allowedMentions: { parse: [] } }).catch(() => {});
     },
     styled: (guildId, e) => styled(guildConfig(guildId), e),
-    /** Whether a member may open the panel of their server. */
     canManage(member) {
       if (!member) return false;
       if (owners.has(member.id) || isRightsUser(member.id)) return true;
-      // an own rule for /aio decides alone who gets into the panel
       if (ruleFor(member.guild.id, 'aio')) return mayUse(member.guild.id, 'aio', { userId: member.id, roleIds: roleIdsOf(member) });
       if (member.permissions?.has(PermissionFlagsBits.ManageGuild)) return true;
       const roles = guildConfig(member.guild.id).general.managerRoles;
@@ -77,7 +71,6 @@ export function createBot(opts = {}) {
       return `${config.dashboardUrl}#api=${encodeURIComponent(publicUrl)}&t=${encodeURIComponent(token)}`;
     },
     registerGuildCommands: (guildId) => registerGuild(guildId),
-    /** All commands a server has (for the rights tab): name, description, Discord default permission. */
     commandList(guildId) {
       const list = [...builtinJson(), ...modules.flatMap((m) => m.guildCommands?.(guildId, ctx) || [])];
       const seen = new Set();
@@ -86,7 +79,6 @@ export function createBot(opts = {}) {
         custom: !builtinNames().has(c.name), type: c.type || 1,
       }));
     },
-    /** Re-registers the commands after the rules changed (an own rule removes Discord's default permission). */
     async refreshCommands(guildId) {
       await registerGlobal();
       if (guildId) await registerGuild(guildId);
@@ -94,17 +86,15 @@ export function createBot(opts = {}) {
     applyPresence: () => applyPresence(),
   };
 
-  /* ---------- commands ---------- */
   const aio = new SlashCommandBuilder().setName('aio').setDescription('Opens the control panel of this bot')
     .setDescriptionLocalizations({ de: 'Öffnet das Panel dieses Bots' }).setDMPermission(false);
-  const handlers = new Map(); // command name -> module
+  const handlers = new Map();
   for (const m of modules) for (const c of m.commands || []) handlers.set(c.name, m);
 
   const builtinJson = () => [aio.toJSON(), ...modules.flatMap((m) => (m.commands || []).map((c) => c.toJSON()))];
   const builtinNames = () => new Set(builtinJson().map((c) => c.name));
   const defaultPerms = new Map(builtinJson().map((c) => [c.name, c.default_member_permissions ?? null]));
   const guildIds = () => [...(client?.guilds?.cache?.keys?.() || [])];
-  /** A command with an own rule on any server is registered without Discord's default permission, the bot checks it itself. */
   const open = (list, gids) => list.map((c) => (c.default_member_permissions && hasAnyRule(gids, c.name) ? { ...c, default_member_permissions: null } : c));
   function globalCommands() {
     return open(builtinJson(), guildIds());
@@ -151,7 +141,6 @@ export function createBot(opts = {}) {
     await i.reply({ embeds: [embed], components: [row], flags: MessageFlags.Ephemeral });
   }
 
-  /* ---------- presence / profile ---------- */
   let rotate = null; let rotateIdx = 0;
   function presenceVars() {
     const guilds = [...client.guilds.cache.values()];
@@ -176,7 +165,6 @@ export function createBot(opts = {}) {
     if (list.length > 1) rotate = setInterval(set, Math.max(15, Number(b.rotateSeconds) || 60) * 1000);
   }
 
-  /* ---------- client ---------- */
   function makeClient(intents) {
     const c = new Client({
       intents,
@@ -188,14 +176,13 @@ export function createBot(opts = {}) {
       log.info(`Eingeloggt als ${ready.user.tag} auf ${ready.guilds.cache.size} Server(n)`);
       try {
         await ready.application.fetch();
-      } catch { /* ignore */ }
+      } catch { }
       const rest = new REST().setToken(config.token);
       try {
         await rest.put(Routes.applicationCommands(ready.user.id), { body: config.guildId ? [] : globalCommands() });
         log.info('/aio registriert');
       } catch (e) { log.error('Befehle registrieren:', e.message); }
       for (const g of ready.guilds.cache.values()) await registerGuild(g.id);
-      // Administrator, so every module works without fiddling with single permissions
       log.info(`Einladen: https://discord.com/oauth2/authorize?client_id=${ready.user.id}&scope=bot+applications.commands&permissions=8`);
       applyPresence();
       for (const m of modules) m.ready?.(ctx);
@@ -239,10 +226,8 @@ export function createBot(opts = {}) {
   }
 
   const INTENT_NAME = { [GatewayIntentBits.GuildMembers]: 'Server Members Intent', [GatewayIntentBits.MessageContent]: 'Message Content Intent' };
-  // application flags: the intent is on (full or "limited" for bots in fewer than 100 servers)
   const INTENT_FLAG = { [GatewayIntentBits.GuildMembers]: (1 << 14) | (1 << 15), [GatewayIntentBits.MessageContent]: (1 << 18) | (1 << 19) };
 
-  /** Logs in with every privileged intent that is switched on; tries the others one by one if Discord refuses. */
   async function start() {
     const tries = [PRIVILEGED, [GatewayIntentBits.GuildMembers], [GatewayIntentBits.MessageContent], []];
     for (const extra of tries) {
@@ -263,7 +248,6 @@ export function createBot(opts = {}) {
     }
   }
 
-  /** While intents are missing: checks every 2 minutes whether they were switched on and then restarts the bot to get them. */
   function watchIntents(have) {
     const timer = setInterval(async () => {
       try {
@@ -273,9 +257,9 @@ export function createBot(opts = {}) {
         if (now.some((x) => !have.includes(x))) {
           clearInterval(timer);
           log.info(`Intents im Developer Portal eingeschaltet (${now.map((x) => INTENT_NAME[x]).join(', ')}), Bot startet neu ...`);
-          setTimeout(() => process.exit(0), 500); // systemd / start.bat start it again
+          setTimeout(() => process.exit(0), 500);
         }
-      } catch { /* try again next time */ }
+      } catch { }
     }, 120_000);
     timer.unref?.();
   }

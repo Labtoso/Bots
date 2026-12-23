@@ -1,5 +1,4 @@
 @echo off
-rem Starts the AIO bot on Windows.
 setlocal
 cd /d "%~dp0"
 title AIO

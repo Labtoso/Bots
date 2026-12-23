@@ -2,7 +2,6 @@ import net from 'node:net';
 import dgram from 'node:dgram';
 import dns from 'node:dns/promises';
 
-/* Minecraft server status without extra packages: Java "Server List Ping" over TCP, Bedrock "Unconnected Ping" over UDP. */
 
 function varint(n) {
   const out = [];
@@ -31,7 +30,6 @@ function readVarint(buf, off) {
 const str = (s) => { const b = Buffer.from(s, 'utf8'); return Buffer.concat([varint(b.length), b]); };
 const packet = (id, ...parts) => { const body = Buffer.concat([varint(id), ...parts]); return Buffer.concat([varint(body.length), body]); };
 
-/** Text of a chat component (MOTD) without § formatting codes. */
 export function plain(c) {
   if (c === null || c === undefined) return '';
   if (typeof c === 'string') return c.replace(/§./g, '');
@@ -43,7 +41,7 @@ async function resolveSrv(host) {
   try {
     const [r] = await dns.resolveSrv(`_minecraft._tcp.${host}`);
     if (r) return { host: r.name, port: r.port };
-  } catch { /* no SRV record */ }
+  } catch { }
   return null;
 }
 
@@ -90,7 +88,7 @@ export function pingBedrock(host, port = 19132, timeout = 5000) {
   return new Promise((resolve, reject) => {
     const family = net.isIPv6(host) ? 'udp6' : 'udp4';
     const sock = dgram.createSocket(family);
-    const done = (err, val) => { clearTimeout(timer); try { sock.close(); } catch { /* closed */ } if (err) reject(err); else resolve(val); };
+    const done = (err, val) => { clearTimeout(timer); try { sock.close(); } catch { } if (err) reject(err); else resolve(val); };
     const timer = setTimeout(() => done(new Error('Zeitüberschreitung')), timeout);
     const msg = Buffer.alloc(33);
     msg[0] = 0x01;
@@ -113,7 +111,6 @@ export function pingBedrock(host, port = 19132, timeout = 5000) {
   });
 }
 
-/** "play.example.com:25566" -> { host, port } */
 export function splitAddress(address, edition) {
   const s = String(address || '').trim();
   const m = s.match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);

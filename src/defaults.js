@@ -1,23 +1,17 @@
-/*
- * Default settings of every module. They are also the schema: saving a module keeps only the
- * keys that exist here and takes over the type of the default value.
- */
 
 export const EMBED = () => ({
   enabled: false, profile: '', color: '', author: { name: '', icon: '', url: '' }, title: '', url: '',
   description: '', fields: [], thumbnail: '', image: '', footer: { text: '', icon: '' }, timestamp: false,
 });
 
-/** A message as the dashboard edits it: plain text plus an optional embed. */
 export const MSG = (content = '', embed = null) => ({ content, embed: { ...EMBED(), ...(embed || {}) }, embeds: [] });
-// embeds: further embeds after the first one (editor format, from the JSON editor), at most 9
 
 export const DEFAULTS = {
   general: {
-    nickname: '', // bot name on this server
-    profile: '', // default embed style profile for all bot messages
-    managerRoles: [], // roles that may open the panel besides "Manage Server"
-    panelChannelId: '', // /aio only works here (empty = everywhere)
+    nickname: '',
+    profile: '',
+    managerRoles: [],
+    panelChannelId: '',
     language: 'de',
   },
 
@@ -89,37 +83,37 @@ export const DEFAULTS = {
     cooldown: 60,
     voiceXp: false,
     voiceXpPerMinute: 4,
-    announce: 'current', // current | channel | dm | off
+    announce: 'current',
     announceChannel: '',
     levelUp: MSG('GG {user}, du bist jetzt **Level {level}**!'),
-    rewards: [], // { level, role }
+    rewards: [],
     stackRewards: true,
     noXpRoles: [],
     noXpChannels: [],
-    multipliers: [], // { role, factor }
+    multipliers: [],
     resetOnLeave: false,
   },
 
   reactionroles: {
-    panels: [], // { id, name, channel, messageId, message, type, mode, items: [{ emoji, role, label, style, description }] }
+    panels: [],
   },
 
   customcmds: {
     enabled: true,
     prefix: '!',
-    commands: [], // see dashboard
+    commands: [],
   },
 
   embeds: {
     profiles: [
       { id: 'standard', name: 'Standard', color: '#5865F2', author: { name: '', icon: '', url: '' }, footer: { text: '', icon: '' }, thumbnail: '', image: '', timestamp: false },
     ],
-    templates: [], // { id, name, message }
+    templates: [],
   },
 
   minecraft: {
     enabled: false,
-    servers: [], // { id, name, host, port, edition, emoji, hideAddress }
+    servers: [],
     interval: 60,
     statusChannel: '',
     status: {
@@ -131,25 +125,25 @@ export const DEFAULTS = {
     announceRole: '',
     announceOnline: MSG('{server.emoji} **{server.name}** ist jetzt online!'),
     announceOffline: MSG('{server.emoji} **{server.name}** ist offline.'),
-    counters: [], // { server, channel, online, offline }
-    offlineAfter: 2, // failed checks before a server counts as offline
+    counters: [],
+    offlineAfter: 2,
   },
 
   social: {
     enabled: false,
     interval: 5,
-    feeds: [], // { id, type, target, channel, role, message, live, title }
+    feeds: [],
   },
 
   github: {
     enabled: false,
-    interval: 5, // minutes between checks
-    feeds: [], // { id, repo, branch, channel, channels: {event: id}, role, pings: {event: role}, on, events: {release, prerelease, commit, tag, issue, issueClosed, pr, prMerged}, include, exclude, ignoreBots, skipMerges, maxCommits, bodyLength, messages: {event: MSG} }
+    interval: 5,
+    feeds: [],
   },
 
   timers: {
     enabled: false,
-    messages: [], // { id, name, channel, message, mode, every, time, days, on }
+    messages: [],
   },
 
   birthdays: {
@@ -186,7 +180,7 @@ export const DEFAULTS = {
 
   counters: {
     enabled: false,
-    items: [], // { id, channel, template }
+    items: [],
   },
 
   tempvoice: {
@@ -199,12 +193,11 @@ export const DEFAULTS = {
 
   joinroles: {
     enabled: false,
-    rules: [], // { id, name, roles, who: all|humans|bots, delay (s), minAccountDays, afterScreening, removeAfterMinutes, on }
-    restore: false, // give back the roles someone had when they left
+    rules: [],
+    restore: false,
     restoreExclude: [],
   },
 
-  // Bugs and update suggestions in forum channels, the status is a tag of the post
   bugs: {
     enabled: false, channel: '', tags: { new: '', dev: '', done: '', admin: '' },
     tagNew: true, replyNew: true,
@@ -228,10 +221,10 @@ export const DEFAULTS = {
     message: MSG('', { enabled: true, color: '#f47fff', title: 'Danke für den Boost! 💎', description: '{user} hat **{server}** geboostet!\nWir haben jetzt **{boosts} Boosts** (Level {tier}).', thumbnail: '{user.avatar}' }),
     dmEnabled: false,
     dm: MSG('Danke, dass du **{server}** boostest, {user.name}! 💎'),
-    roles: [], // extra roles for every booster
-    memberRoles: [], // { user, name, roles }: this person gets these roles when boosting
-    countRoles: [], // { count, roles }: from this many boosts of one person on
-    removeRoles: true, // take them away when the boost ends
+    roles: [],
+    memberRoles: [],
+    countRoles: [],
+    removeRoles: true,
     endEnabled: false,
     endChannel: '',
     end: MSG('**{user.name}** boostet den Server nicht mehr. Jetzt {boosts} Boosts.'),
@@ -247,7 +240,6 @@ export const DEFAULTS = {
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
-/** Free-form JSON (inside lists): strings, numbers and booleans, nested a few levels deep. */
 export function clean(v, depth = 0) {
   if (depth > 6) return null;
   if (typeof v === 'string') return v.slice(0, 6000);
@@ -262,7 +254,6 @@ export function clean(v, depth = 0) {
   return null;
 }
 
-/** Combines a default with stored or sent values; unknown keys go, wrong types fall back. */
 export function merge(def, val) {
   if (typeof def === 'boolean') return typeof val === 'boolean' ? val : def;
   if (typeof def === 'number') { const n = Number(val); return val !== '' && val !== null && Number.isFinite(n) ? n : def; }

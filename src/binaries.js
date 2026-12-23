@@ -18,7 +18,6 @@ function asset() {
   return process.arch === 'arm64' ? 'cloudflared-linux-arm64' : 'cloudflared-linux-amd64';
 }
 
-/** Makes sure cloudflared exists (only needed without PUBLIC_URL). */
 export async function ensureTunnelBinary() {
   const local = path.join(config.binDir, isWin ? 'cloudflared.exe' : 'cloudflared');
   bins.cloudflared = process.env.CLOUDFLARED_PATH || (fs.existsSync(local) ? local : onPath('cloudflared'));

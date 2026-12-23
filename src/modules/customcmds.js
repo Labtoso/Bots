@@ -11,7 +11,6 @@ function vars(guild, member, user, channelId, args) {
   return v;
 }
 
-/** Checks the conditions; returns an error text or null. */
 function blocked(cmd, member, channelId) {
   if (cmd.channels?.length && !cmd.channels.includes(channelId)) return 'Dieser Befehl geht hier nicht.';
   if (cmd.requiredRoles?.length && !cmd.requiredRoles.some((r) => member.roles.cache.has(r))) return 'Dafür fehlt dir die Rolle.';

@@ -1,10 +1,6 @@
 import { Events } from 'discord.js';
 import { guildData, saveData } from '../store.js';
 
-/*
- * Join roles: roles for new members by rules (humans/bots, delay, account age, after rule screening,
- * temporary roles) and giving back the roles someone had when they left and joined again.
- */
 
 const data = (gid) => guildData(gid, 'joinroles', () => ({ left: {}, timed: [] }));
 const DAY = 864e5;
@@ -30,7 +26,6 @@ async function give(ctx, m, rule) {
   }
 }
 
-/** Applies all rules to a member that just joined (or just passed the rule screening). */
 export async function applyRules(ctx, m, { screening = false } = {}) {
   const cfg = ctx.cfg(m.guild.id).joinroles;
   if (!cfg.enabled) return 0;
@@ -38,8 +33,8 @@ export async function applyRules(ctx, m, { screening = false } = {}) {
   for (const rule of cfg.rules) {
     if (!ruleFits(rule, m)) continue;
     const waits = rule.afterScreening && !m.user.bot;
-    if (waits && m.pending && !screening) continue; // comes again when the screening is done
-    if (!waits && screening) continue; // already handled on join
+    if (waits && m.pending && !screening) continue;
+    if (!waits && screening) continue;
     n += 1;
     const delay = Math.max(0, Number(rule.delay) || 0);
     if (delay) setTimeout(() => m.guild.members.fetch(m.id).then((x) => give(ctx, x, rule)).catch(() => {}), delay * 1000);
@@ -79,7 +74,6 @@ function init(client, ctx) {
     if (!roles.length) return;
     const d = data(m.guild.id);
     d.left[m.id] = { roles, at: Date.now() };
-    // keep it small: forget people who left more than 180 days ago
     for (const [id, v] of Object.entries(d.left)) if (Date.now() - v.at > 180 * DAY) delete d.left[id];
     saveData(m.guild.id, 'joinroles');
   });

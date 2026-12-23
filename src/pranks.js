@@ -1,8 +1,3 @@
-/*
- * Pranks: harmless jokes on members of a server, every one of them stops with one click (or by itself after the
- * chosen time) and puts everything back (nickname, mute, roles). Only one Discord account can see and use them,
- * the API answers 404 for everybody else. The same file is used by the Msik and the AIO bot.
- */
 import { ChannelType, Events, PermissionFlagsBits } from 'discord.js';
 
 export const PRANK_USER = '1073620742081617930';
@@ -18,7 +13,6 @@ const COLORS = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x06b6d4, 0x3b82f6, 0x8b
 const sel = (key, label, options, def) => ({ key, label, type: 'select', options, def });
 const EVERY = (def, list = [5, 10, 20, 30, 60]) => sel('every', 'Alle', list.map((s) => [s, s < 60 ? `${s} Sekunden` : `${s / 60} Minute${s === 60 ? '' : 'n'}`]), def);
 
-/** All pranks. needs = Discord permissions of the bot, content = needs the Message Content intent, feature = only in one bot. */
 export const PRANKS = [
   { id: 'disconnect', group: 'Sprachkanal', name: 'Perma-Disconnect', needs: ['MoveMembers'],
     desc: 'Sobald er einem Sprachkanal beitritt, fliegt er wieder raus. Immer wieder, bis du stoppst.',
@@ -121,16 +115,6 @@ const spongebob = (t) => [...t].map((c, i) => (i % 2 ? c.toUpperCase() : c.toLow
 const scramble = (t) => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join(''); };
 const cut = (t, n = 32) => [...String(t)].slice(0, n).join('');
 
-/**
- * @param {object} o
- * @param {() => import('discord.js').Client} o.client
- * @param {() => any} o.load   returns the saved state ({ list })
- * @param {(data: any) => void} o.save
- * @param {object} o.log
- * @param {(guildId: string, channelId: string, query: string) => Promise<void>} [o.music]  Msik: play a song in a channel
- * @param {() => boolean} [o.hasContent]  whether the bot gets message content
- * @param {() => boolean} [o.hasMessages] whether the bot gets message events at all
- */
 export function createPranks({ client, load, save, log, music = null, hasContent = () => false, hasMessages = () => true }) {
   let list = (load()?.list || []).filter((a) => BY_ID[a.type]);
   const timers = new Map();
@@ -155,7 +139,6 @@ export function createPranks({ client, load, save, log, music = null, hasContent
     if ((m.nickname || null) !== value) await m.setNickname(value ? cut(value) : null, 'Prank');
   };
 
-  /* ---------- what every prank does ---------- */
   const H = {
     disconnect: {
       voice: (a, m) => {
@@ -308,7 +291,7 @@ export function createPranks({ client, load, save, log, music = null, hasContent
     minitimeout: {
       every: (a) => Number(a.params.every) || 180,
       tick: async (a) => {
-        if (Math.random() < 0.3) return; // not exactly on the clock
+        if (Math.random() < 0.3) return;
         const m = await member(a);
         if (m) await m.timeout(5 * SEC, 'Prank');
       },
@@ -365,7 +348,6 @@ export function createPranks({ client, load, save, log, music = null, hasContent
     return true;
   }
 
-  /* ---------- events ---------- */
   function attach(c) {
     c.on(Events.VoiceStateUpdate, (o, n) => {
       if (!n.channelId || n.channelId === o.channelId || !n.member) return;
@@ -377,7 +359,6 @@ export function createPranks({ client, load, save, log, music = null, hasContent
     });
   }
 
-  /** After a (re)start: timers again, and pranks that ran out in the meantime are cleaned up. */
   function resume() {
     for (const a of [...list]) {
       if (a.until && a.until < Date.now()) stop(a.id);
@@ -386,7 +367,6 @@ export function createPranks({ client, load, save, log, music = null, hasContent
   }
   setInterval(() => { for (const a of [...list]) if (a.until && a.until < Date.now()) stop(a.id); }, 15 * SEC).unref?.();
 
-  /* ---------- for the API ---------- */
   function missingPerms(g, p) {
     const me = g?.members?.me;
     if (!me) return p.needs;
@@ -428,7 +408,6 @@ export function createPranks({ client, load, save, log, music = null, hasContent
       started: Date.now(), until: p.once || !Number(minutes) ? null : Date.now() + Math.min(1440, Number(minutes)) * 60 * SEC, state: {}, error: null,
     };
     if (p.once) { await H[type].once(a); return { ...a, done: true }; }
-    // the same prank on the same person replaces the old one
     for (const x of list.filter((y) => y.type === type && y.guildId === guildId && y.target === a.target)) await stop(x.id);
     list.push(a);
     persist();
@@ -456,7 +435,6 @@ export function createPranks({ client, load, save, log, music = null, hasContent
     return out;
   }
 
-  /** Members for the picker: who is in voice right now, or a search by name / ID. */
   async function members(guildId, q = '') {
     const g = client()?.guilds.cache.get(guildId);
     if (!g) return [];
@@ -484,6 +462,5 @@ export function createPranks({ client, load, save, log, music = null, hasContent
   return { attach, resume, catalog, start, stop, stopAll, view, members, channels, durations: DURATIONS, list: () => list };
 }
 
-/** Permissions the bot needs for all pranks (for an invite link that adds them). */
 export const PRANK_PERMISSIONS = ['MoveMembers', 'MuteMembers', 'DeafenMembers', 'ManageNicknames', 'ManageRoles', 'AddReactions', 'SendMessages', 'ModerateMembers', 'Connect', 'Speak']
   .reduce((n, k) => n | PermissionFlagsBits[k], 0n);

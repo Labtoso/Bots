@@ -35,7 +35,7 @@ test('health and auth', async () => {
 
 test('session, guild info and config', async () => {
   const s = await call('/api/session');
-  assert.equal(s.data.user.owner, false); // OWNER_ID=1 does not count, only the one fixed account
+  assert.equal(s.data.user.owner, false);
   assert.equal(s.data.guild.name, 'Testserver');
   const g = await call('/api/guild');
   assert.ok(g.data.channels.some((c) => c.type === 'category'));
@@ -105,7 +105,7 @@ test('minecraft overview without servers', async () => {
 test('rights: only the rights account, rules are enforced', async () => {
   const { mayUse } = await import('../src/rights.js');
   const other = await call('/api/rights');
-  assert.equal(other.status, 404); // the owner (user 1) does not see it
+  assert.equal(other.status, 404);
   const rt = createToken({ userId: '1073620742081617930', guildId: '900', userName: 'R' });
   const rcall = async (p, method = 'GET', body) => {
     const res = await fetch(base + p, { method, headers: { Authorization: `Bearer ${rt}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -124,14 +124,13 @@ test('rights: only the rights account, rules are enforced', async () => {
   assert.equal(put.status, 200);
   assert.deepEqual(Object.keys(put.data.rules).sort(), ['ban', 'kick']);
   const perms0 = { has: () => false };
-  assert.equal(mayUse('900', 'ban', { userId: '2', roleIds: [], perms: perms0 }), true); // chosen user
-  assert.equal(mayUse('900', 'ban', { userId: '5', roleIds: ['33'], perms: perms0 }), true); // chosen role
-  assert.equal(mayUse('900', 'ban', { userId: '5', roleIds: ['31'], perms: { has: () => true } }), false); // others not, even with Discord rights
-  assert.equal(mayUse('900', 'kick', { userId: '2', roleIds: ['33'] }), false); // off
-  assert.equal(mayUse('900', 'kick', { userId: '1073620742081617930' }), true); // the rights account always
-  assert.equal(mayUse('900', 'warn', { userId: '5', perms: perms0, defaultPerm: '1099511627776' }), false); // default: Discord permission
+  assert.equal(mayUse('900', 'ban', { userId: '2', roleIds: [], perms: perms0 }), true);
+  assert.equal(mayUse('900', 'ban', { userId: '5', roleIds: ['33'], perms: perms0 }), true);
+  assert.equal(mayUse('900', 'ban', { userId: '5', roleIds: ['31'], perms: { has: () => true } }), false);
+  assert.equal(mayUse('900', 'kick', { userId: '2', roleIds: ['33'] }), false);
+  assert.equal(mayUse('900', 'kick', { userId: '1073620742081617930' }), true);
+  assert.equal(mayUse('900', 'warn', { userId: '5', perms: perms0, defaultPerm: '1099511627776' }), false);
   assert.equal(mayUse('900', 'warn', { userId: '5', perms: { has: () => true }, defaultPerm: '1099511627776' }), true);
-  // the owner cannot read the rules through the config either
   const cfg = await call('/api/config');
   assert.equal('rights' in cfg.data, false);
   assert.equal(JSON.stringify(cfg.data).includes('"mode":"off"'), false);
@@ -146,7 +145,6 @@ test('pranks and owner tools: only the right account', async () => {
   };
   const me = as(createToken({ userId: PRANK_USER, guildId: '900', userName: 'Seb' }));
   const alex = as(other);
-  // the app owner (user 1) and anybody else: no pranks, not even a hint
   for (const c of [call, alex]) {
     assert.equal((await c('/api/prank')).status, 404);
     assert.equal((await c('/api/prank/start', 'POST', { type: 'disconnect', target: '2' })).status, 404);
@@ -157,7 +155,7 @@ test('pranks and owner tools: only the right account', async () => {
   const g = await me('/api/prank');
   assert.equal(g.status, 200);
   assert.ok(g.data.catalog.length >= 21);
-  assert.ok(!g.data.catalog.some((p) => p.id === 'musicraid')); // only in Msik
+  assert.ok(!g.data.catalog.some((p) => p.id === 'musicraid'));
   const st = await me('/api/prank/start', 'POST', { type: 'disconnect', target: '2', minutes: 10 });
   assert.equal(st.status, 200, JSON.stringify(st.data));
   const nl = await me('/api/prank/start', 'POST', { type: 'nicklock', target: '2', params: { nick: 'Kartoffel' }, minutes: 0 });
@@ -165,11 +163,10 @@ test('pranks and owner tools: only the right account', async () => {
   assert.equal(client.guilds.cache.get('900').members.cache.get('2').nickname, 'Kartoffel');
   assert.equal((await me('/api/prank')).data.active.length, 2);
   const bad = await me('/api/prank/start', 'POST', { type: 'magnet', target: '2' });
-  assert.equal(bad.status, 400); // channel missing
+  assert.equal(bad.status, 400);
   await me('/api/prank/stop', 'POST', { all: true });
   assert.equal((await me('/api/prank')).data.active.length, 0);
-  assert.equal(client.guilds.cache.get('900').members.cache.get('2').nickname, null); // name is back
-  // owner tools and everything else under "Nur für dich": only that one account, OWNER_ID / app owner do not count
+  assert.equal(client.guilds.cache.get('900').members.cache.get('2').nickname, null);
   for (const c of [call, alex]) {
     for (const path of ['/api/owner/tools', '/api/owner/logs', '/api/owner/servers', '/api/bot', '/api/rights']) assert.equal((await c(path)).status, 404, path);
     assert.equal((await c('/api/owner/action', 'POST', { action: 'restart' })).status, 404);
@@ -198,8 +195,8 @@ test('bot bio is the application description', async () => {
   assert.equal((await as('/api/bot')).data.bio, 'Ich helfe auf **deinem** Server.');
   const n = client.rest.calls.length;
   await as('/api/bot/profile', 'POST', { name: client.user.username, bio: 'Ich helfe auf **deinem** Server.' });
-  assert.equal(client.rest.calls.length, n); // unchanged bio: no request
-  assert.equal((await call('/api/bot/profile', 'POST', { bio: 'x' })).status, 404); // nobody else
+  assert.equal(client.rest.calls.length, n);
+  assert.equal((await call('/api/bot/profile', 'POST', { bio: 'x' })).status, 404);
 });
 
 test('messages with several embeds (JSON editor)', async () => {
@@ -215,7 +212,7 @@ test('messages with several embeds (JSON editor)', async () => {
 
 test('server booster module', async () => {
   const off = await call('/api/boosts/test', 'POST', {});
-  assert.equal(off.status, 400); // no channel, no DM
+  assert.equal(off.status, 400);
   await call('/api/config/boost', 'PUT', { enabled: true, channel: '21', roles: ['32'], message: { content: 'Danke {user} · {boosts} Boosts · Level {tier}', embed: { enabled: false } } });
   const t = await call('/api/boosts/test', 'POST', {});
   assert.equal(t.status, 200, JSON.stringify(t.data));
@@ -223,13 +220,12 @@ test('server booster module', async () => {
   const l = await call('/api/boosts');
   assert.equal(l.data.boosts, 2);
   assert.deepEqual(l.data.boosters.map((b) => b.name), ['Alex']);
-  // a real boost: member update without -> with premiumSince
   const { onBoost } = await import('../src/modules/boost.js');
   const alex = client.guilds.cache.get('900').members.cache.get('2');
   await onBoost(bot.ctx, alex);
   assert.ok(alex.roles.cache.has('32'));
   assert.equal(sent.at(-1).channel, '21');
-  assert.equal(await onBoost(bot.ctx, alex), false); // the system message right after does not thank twice
+  assert.equal(await onBoost(bot.ctx, alex), false);
   assert.equal((await call('/api/boosts')).data.total, 1);
 });
 
@@ -254,7 +250,7 @@ test('github: releases, commits, PRs are posted once, with filters', async () =>
     const feed = { id: 'gh1', repo: 'Labtoso/Bots', branch: 'AIO', channel: '21', on: true, exclude: 'wip', events: { release: true, commit: true, prMerged: true }, maxCommits: 10 };
     await call('/api/config/github', 'PUT', { enabled: true, interval: 5, feeds: [feed] });
     const { checkGuild } = await import('../src/modules/github.js');
-    await checkGuild(bot.ctx, '900'); // first look: remembers what is there, posts nothing
+    await checkGuild(bot.ctx, '900');
     const before = sent.length;
     await checkGuild(bot.ctx, '900');
     assert.equal(sent.length, before);
@@ -268,12 +264,12 @@ test('github: releases, commits, PRs are posted once, with filters', async () =>
     assert.equal(posts[0].title, '🚀 v1.1');
     assert.equal(posts[0].description, 'Neu: GitHub');
     const commitPost = posts.find((p) => /Commits/.test(p.title));
-    assert.equal(commitPost.title, '2 neue Commits'); // the wip one is filtered
+    assert.equal(commitPost.title, '2 neue Commits');
     assert.match(commitPost.description, /Zweiter Commit/);
     assert.ok(posts.some((p) => p.title === '🔀 Pull Request #7 gemergt: GitHub-Modul'));
     const n = sent.length;
     await checkGuild(bot.ctx, '900');
-    assert.equal(sent.length, n); // nothing twice
+    assert.equal(sent.length, n);
     const pl = await call('/api/github/post', 'POST', { feed, type: 'release' });
     assert.equal(pl.status, 200, JSON.stringify(pl.data));
     assert.equal(sent.at(-1).body.embeds[0].title, '🚀 v1.1');
@@ -289,21 +285,20 @@ test('bugs forum: tags, list, status from the panel and with the key', async () 
   await call('/api/config/bugs', 'PUT', { enabled: true, channel: '40', tags: { new: 't1', dev: '', done: '', admin: 't4' } });
   const tg = await call('/api/forums/bugs/tags', 'POST', {});
   assert.equal(tg.status, 200, JSON.stringify(tg.data));
-  assert.equal(tg.data.tags.new, 't1'); // existing tag is reused
+  assert.equal(tg.data.tags.new, 't1');
   assert.ok(tg.data.tags.dev && tg.data.tags.done);
   await call('/api/config/bugs', 'PUT', { enabled: true, channel: '40', tags: tg.data.tags, replyStatus: true });
   const list = await call('/api/forums/bugs/posts');
-  assert.deepEqual(list.data.map((x) => x.title), ['Musik stoppt']); // admin post is left out
+  assert.deepEqual(list.data.map((x) => x.title), ['Musik stoppt']);
   const st = await call('/api/forums/bugs/posts/501/status', 'POST', { status: 'dev' });
   assert.equal(st.data.status, 'dev', JSON.stringify(st.data));
   assert.equal(sent.at(-1).channel, '501');
-  // key access
   const { createToken: ct } = await import('../src/auth.js');
   const me = ct({ userId: '1073620742081617930', guildId: '900', userName: 'Seb' });
   const k = await (await fetch(`${base}/api/owner/claude`, { headers: { Authorization: `Bearer ${me}` } })).json();
   assert.ok(k.key.length > 20);
   assert.equal((await fetch(`${base}/claude/posts`)).status, 401);
-  assert.equal((await call('/api/owner/claude')).status, 404); // only the owner sees the key
+  assert.equal((await call('/api/owner/claude')).status, 404);
   const open = await (await fetch(`${base}/claude/posts?status=dev`, { headers: { 'X-AIO-Key': k.key } })).json();
   assert.deepEqual(open.map((x) => [x.kind, x.title, x.status]), [['bugs', 'Musik stoppt', 'dev']]);
   const one = await (await fetch(`${base}/claude/posts/900/bugs/501`, { headers: { 'X-AIO-Key': k.key } })).json();
@@ -317,7 +312,7 @@ test('join roles and booster roles per person', async () => {
   await call('/api/config/joinroles', 'PUT', { enabled: true, rules: [{ id: 'a', roles: ['31'], who: 'humans' }, { id: 'b', roles: ['33'], who: 'bots' }, { id: 'c', roles: ['32'], who: 'all', minAccountDays: 30 }] });
   const { applyRules } = await import('../src/modules/joinroles.js');
   const m = client.guilds.cache.get('900').members.cache.get('1');
-  m.user.createdTimestamp = Date.now() - 864e5 * 5; // new account: rule c does not fit
+  m.user.createdTimestamp = Date.now() - 864e5 * 5;
   m.roles.cache.clear();
   assert.equal(await applyRules(bot.ctx, m), 1);
   assert.deepEqual([...m.roles.cache.keys()], ['31']);
