@@ -402,15 +402,18 @@ function render(s, local = false) {
       cover.dataset.src = c.thumbnail;
       cover.src = c.thumbnail;
       cover.classList.toggle('yt43', isYt43(c.thumbnail));
+      $('coverBox').style.setProperty('--cv', `url("${c.thumbnail.replace(/"/g, '%22')}")`);
       $('ambient').style.backgroundImage = `url("${c.thumbnail.replace(/"/g, '%22')}")`;
       $('ambient').classList.add('on');
     }
-    cover.hidden = false; $('coverPh').hidden = true;
+    $('coverBox').hidden = false; $('coverPh').hidden = true;
   } else {
-    cover.hidden = true; $('coverPh').hidden = false; cover.dataset.src = '';
+    $('coverBox').hidden = true; $('coverPh').hidden = false; cover.dataset.src = '';
     $('ambient').classList.remove('on');
   }
   $('title').textContent = c ? c.title : t('nothing');
+  $('title').title = c ? c.title : '';
+  $('title').classList.toggle('long', !!c && c.title.length > 46);
   $('artist').textContent = c ? (c.artist || '') : t('nothingSub');
   document.title = c ? `${c.title} · Msik` : 'Msik';
 

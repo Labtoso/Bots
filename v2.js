@@ -149,7 +149,7 @@
     new MutationObserver(() => {
       if (pos.textContent !== lastPos) { lastPos = pos.textContent; moved = Date.now(); }
     }).observe(pos, { childList: true, characterData: true, subtree: true });
-    setInterval(() => eq.classList.toggle('on', Date.now() - moved < 1600 && !$('#cover').hidden), 400);
+    setInterval(() => eq.classList.toggle('on', Date.now() - moved < 1600 && !$('#coverBox').hidden), 400);
   }
 
   const toast = $('#toast') || $('.toast');
