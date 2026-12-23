@@ -28,20 +28,17 @@
   @keyframes draw { to { stroke-dashoffset: 0; } }
   .hero h1.title { font-size: clamp(120px, 22vw, 260px); line-height: .8; margin: 0 0 26px; }
   .hero h1.title em { display: inline-block; }
-  .hero h1.title .ch { display: inline-block; opacity: 0; transform: translateY(-.6em) rotate(-12deg); animation: drop .9s cubic-bezier(.34,1.56,.64,1) forwards; animation-delay: calc(var(--i) * 90ms + 100ms);
-    transition: transform .35s cubic-bezier(.34,1.56,.64,1), color .2s; }
-  .hero h1.title .ch.live { opacity: 1; animation: none; transform: none; }
-  .hero h1.title .ch.live:hover { transform: translateY(-.12em) rotate(-6deg) scale(1.06); }
-  .hero h1.title .dot { display: inline-block; color: #fff; transform: scale(0); animation: dotpop .6s cubic-bezier(.34,1.8,.64,1) .65s forwards; }
+  .hero h1.title .ch { display: inline-block; opacity: 0; transform: translateY(.08em); animation: drop .5s cubic-bezier(.22,1,.36,1) forwards; animation-delay: calc(var(--i) * 45ms + 60ms); }
+  .hero h1.title .dot { display: inline-block; color: #fff; opacity: 0; animation: dotpop .4s ease .3s forwards; }
   @keyframes drop { to { opacity: 1; transform: none; } }
-  @keyframes dotpop { 0% { transform: scale(0); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+  @keyframes dotpop { from { opacity: 0; } to { opacity: 1; transform: none; } }
   .hero h1.title .scribble { bottom: -.02em; height: .14em; }
-  .hero h1.title .scribble path { animation-delay: .8s; stroke-width: 6; }
+  .hero h1.title .scribble path { animation-delay: .35s; animation-duration: .7s; stroke-width: 6; }
   .hero .lead { font-size: 19px; color: var(--muted); max-width: 520px; margin: 0 0 30px; }
   .hero .cta { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
   .hero .side { font-family: Caveat, cursive; font-size: 28px; color: var(--muted); text-align: center; transform: rotate(-6deg); padding-bottom: 12px; }
   .hero .side svg { display: block; margin: 6px auto 0; width: 70px; height: 90px; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .hero .side svg path { stroke-dasharray: 200; stroke-dashoffset: 200; animation: draw 1s ease 1.2s forwards; }
+  .hero .side svg path { stroke-dasharray: 200; stroke-dashoffset: 200; animation: draw .7s ease .6s forwards; }
 
   .btn { --sh: #000; border: 2px solid var(--ink); background: var(--cream); color: var(--ink); border-radius: 10px; padding: 10px 18px; font: inherit; font-size: 15px; font-weight: 700;
     text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 4px 4px 0 var(--sh); transition: transform .12s, box-shadow .12s; flex: none; }
@@ -59,7 +56,7 @@
   .bot { --c: var(--accent); position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 26px 22px; border-radius: 18px; color: var(--ink); text-decoration: none;
     background: var(--c); border: 2px solid var(--ink); box-shadow: 8px 8px 0 #000; transform: rotate(-1.2deg); transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
   .bot.aio { --c: var(--aio); transform: rotate(1.1deg); }
-  .bot:hover { box-shadow: 12px 12px 0 #000; }
+  .bot:hover { transform: rotate(0) translate(-3px, -4px); box-shadow: 12px 12px 0 #000; }
   .bot:active { transform: rotate(0) translate(4px, 4px); box-shadow: 2px 2px 0 #000; transition-duration: .08s; }
   .bot header { display: flex; align-items: center; gap: 14px; }
   .bot header svg { width: 56px; height: 56px; flex: none; }

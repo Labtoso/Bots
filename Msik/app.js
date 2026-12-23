@@ -795,6 +795,7 @@ async function probe() {
 
 function showGate(kind) {
   es?.close();
+  if (document.body.classList.contains('standalone')) { setConn(false); return; }
   $('app').hidden = true;
   $('mshell').hidden = true;
   $('server').hidden = true;
@@ -829,7 +830,8 @@ async function start() {
 function showSession(s) {
   {
     $('gate').hidden = true;
-    $('app').hidden = false;
+    document.body.classList.remove('standalone');
+    $('app').hidden = view !== 'player' && view !== 'playlists';
     $('serverName').textContent = s.guild.name;
     if (s.guild.icon) { $('serverIcon').src = s.guild.icon; $('serverIcon').hidden = false; } else $('serverIcon').hidden = true;
     $('server').hidden = false;
@@ -1162,12 +1164,22 @@ function applyAccent(a) {
   document.querySelector('link[rel=icon]').href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${c}"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" fill="#15130f"/></svg>`)}`;
 }
 function openDrawer(open) {
-  $('drawer').classList.toggle('open', open);
-  $('drawer').setAttribute('aria-hidden', String(!open));
-  $('drawerBg').hidden = !open;
+  if (open) showView('settings');
+  else if (view === 'settings') leavePage();
+}
+function leavePage() {
+  if (document.body.classList.contains('standalone')) {
+    document.body.classList.remove('standalone');
+    $('drawer').hidden = true; $('help').hidden = true;
+    view = 'player';
+    $('mshell').hidden = true;
+    start();
+    return;
+  }
+  showView('player');
 }
 
-function closeHelpIfOpen() { if (!$('help').hidden) closeHelp(); }
+function closeHelpIfOpen() { if (view === 'help') closeHelp(); }
 
 let toastTimer;
 function toast(msg, err = false) {
@@ -1337,12 +1349,10 @@ function renderHelp() {
 }
 function openHelp(step = 0) {
   helpIdx = step;
-  openDrawer(false);
   renderHelp();
-  $('help').hidden = false; $('helpBg').hidden = false;
-  $('helpNext').focus();
+  showView('help');
 }
-function closeHelp() { $('help').hidden = true; $('helpBg').hidden = true; store.set('helpSeen', true); }
+function closeHelp() { store.set('helpSeen', true); leavePage(); }
 
 $('openSettings').innerHTML = svg('gear');
 $('closeSettings').innerHTML = svg('x');
@@ -1355,9 +1365,8 @@ $('coverPh').innerHTML = svg('note');
 
 $('openSettings').onclick = () => { renderBackends(); backends.forEach(checkHealth); openDrawer(true); if (session) { loadServerSettings(); loadOwn(); } };
 $('closeSettings').onclick = () => openDrawer(false);
-$('drawerBg').onclick = () => openDrawer(false);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { openDrawer(false); closeHelpIfOpen(); $('results').hidden = true; }
+  if (e.key === 'Escape') { if (view === 'settings') leavePage(); closeHelpIfOpen(); $('results').hidden = true; }
   const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
   if (e.code === 'Space' && !typing && state?.current) { e.preventDefault(); control('toggle'); }
 });
@@ -1379,7 +1388,6 @@ $('openHelp').onclick = () => openHelp(0);
 $('gateHelp').onclick = () => openHelp(0);
 $('drawerHelp').onclick = () => openHelp(0);
 $('closeHelp').onclick = closeHelp;
-$('helpBg').onclick = closeHelp;
 $('helpPrev').onclick = () => { if (helpIdx > 0) { helpIdx--; renderHelp(); } };
 $('helpNext').onclick = () => { if (helpIdx < GUIDE[lang].length - 1) { helpIdx++; renderHelp(); } else closeHelp(); };
 $('logout').onclick = () => {
@@ -1535,6 +1543,7 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   $('historyList').hidden = tab !== 'history';
   $('plView').hidden = tab !== 'playlists';
   if (tab === 'playlists') loadPlaylists();
+  if (view === 'player' || view === 'playlists') { const v = tab === 'playlists' ? 'playlists' : 'player'; if (v !== view) { view = v; renderNav(); } }
   $('btnClear').hidden = tab !== 'queue';
   $('qTotal').hidden = tab !== 'queue';
   updateEmpty();
@@ -1601,7 +1610,14 @@ function legalLink(cls) {
 }
 function showView(id) {
   view = id;
-  $('app').hidden = id !== 'player';
+  if ((id === 'settings' || id === 'help') && $('mshell').hidden) {
+    document.body.classList.add('standalone');
+    $('gate').hidden = true;
+    $('mshell').hidden = false;
+  }
+  $('drawer').hidden = id !== 'settings';
+  $('help').hidden = id !== 'help';
+  $('app').hidden = id !== 'player' && id !== 'playlists';
   $('viewBot').hidden = id !== 'bot';
   $('viewPrank').hidden = id !== 'prank';
   if (id !== 'prank' && stopPrank) { stopPrank(); stopPrank = null; $('viewPrank').replaceChildren(); }
@@ -1612,11 +1628,16 @@ function navGo(id) {
   document.body.classList.remove('nav-open');
   if (id === 'settings' || id === 'own') {
     $('openSettings').click();
-    if (id === 'own') setTimeout(() => $('ownField').scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+    if (id === 'own') setTimeout(() => $('ownField').scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     return;
   }
   if (id === 'help') { openHelp(0); return; }
-  if (id === 'playlists') { showView('player'); document.querySelector('.tab[data-tab="playlists"]')?.click(); return; }
+  if (id === 'playlists') {
+    showView('playlists');
+    document.querySelector('.tab[data-tab="playlists"]')?.click();
+    $('plView').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
   if (id === 'bot' && sessInfo?.ctl) { showView('bot'); renderBotView(); return; }
   if (id === 'prank' && sessInfo?.prank) {
     showView('prank');
