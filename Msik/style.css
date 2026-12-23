@@ -472,3 +472,11 @@ body.standalone .mshell { grid-template-columns: minmax(0, 1fr); }
 .cover-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cover-box img.yt43 { height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .8); width: calc(100% - 24px); }
 .meta h1.long { font-size: 18px; -webkit-line-clamp: 3; line-height: 1.32; }
+.locked { opacity: .38; pointer-events: none; filter: saturate(.4); transition: opacity .2s var(--ease, ease); }
+.feat-btn.on { color: var(--accent); }
+.own-people li.feat-row { flex-direction: column; align-items: stretch; gap: 6px; padding: 4px 0 10px 30px; }
+.feat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.feat-chip { cursor: pointer; font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-strong, rgba(255,255,255,.13)); background: transparent; color: var(--text); transition: background .18s var(--ease, ease), color .18s var(--ease, ease), border-color .18s var(--ease, ease), transform .12s var(--ease, ease); }
+.feat-chip:hover { background: var(--hover, rgba(255,255,255,.06)); }
+.feat-chip:active { transform: scale(.96); }
+.feat-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #15130f); text-decoration: line-through; text-decoration-thickness: 1.5px; }

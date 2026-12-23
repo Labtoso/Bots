@@ -20,7 +20,7 @@
   <button class="icon-btn" id="openSettings" data-i18n-title="settings"></button>
   <div class="brand"><svg class="logo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="16"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z"/></svg><span>Msik</span></div>
   <div class="top-right">
-    <button class="btn sm share-btn" id="shareLink" hidden><span id="shareIcon"></span><span data-i18n="shareLink"></span></button>
+    <button class="btn sm share-btn" id="shareLink" data-f="share" hidden><span id="shareIcon"></span><span data-i18n="shareLink"></span></button>
     <button class="icon-btn" id="openHelp" data-i18n-title="help"></button>
     <div class="server" id="server" hidden>
       <img id="serverIcon" alt="" width="28" height="28">
@@ -45,24 +45,24 @@
       <p id="artist" class="muted"></p>
       <p id="requester" class="muted small"></p>
     </div>
-    <div class="progress">
+    <div class="progress" data-f="seek">
       <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="seek">
       <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
     </div>
     <div class="controls">
-      <button class="icon-btn" id="btnShuffle" data-i18n-title="shuffle"></button>
-      <button class="icon-btn lg" id="btnPrev" data-i18n-title="previous"></button>
-      <button class="play" id="btnPlay" data-i18n-title="playPause"></button>
-      <button class="icon-btn lg" id="btnNext" data-i18n-title="next"></button>
-      <button class="icon-btn" id="btnLoop" data-i18n-title="loop"></button>
+      <button class="icon-btn" id="btnShuffle" data-f="queue" data-i18n-title="shuffle"></button>
+      <button class="icon-btn lg" id="btnPrev" data-f="skip" data-i18n-title="previous"></button>
+      <button class="play" id="btnPlay" data-f="pause" data-i18n-title="playPause"></button>
+      <button class="icon-btn lg" id="btnNext" data-f="skip" data-i18n-title="next"></button>
+      <button class="icon-btn" id="btnLoop" data-f="loop" data-i18n-title="loop"></button>
     </div>
-    <div class="row volume">
+    <div class="row volume" data-f="volume">
       <button class="icon-btn" id="btnMute" data-i18n-title="mute"></button>
       <input type="range" id="volume" min="0" max="150" value="60" aria-label="volume">
       <span id="volVal" class="muted small num">60</span>
     </div>
     <div class="row opts">
-      <label class="select" data-i18n-title="filterTip">
+      <label class="select" data-i18n-title="filterTip" data-f="filter">
         <span data-i18n="filter"></span>
         <select id="filter">
           <option value="none"></option><option value="bassboost">Bassboost</option>
@@ -70,18 +70,18 @@
           <option value="8d">8D</option><option value="karaoke">Karaoke</option><option value="earrape">Earrape</option><option value="reverb">Reverb</option><option value="earrapeold">Earrapeold</option><option value="treble">Höhen extrem</option>
         </select>
       </label>
-      <label class="switch" data-i18n-title="autoplayTip">
+      <label class="switch" data-i18n-title="autoplayTip" data-f="loop">
         <input type="checkbox" id="autoplay"><span class="track"></span><span data-i18n="autoplay"></span>
       </label>
     </div>
     <div class="row channel">
       <span class="dot" id="voiceDot"></span>
-      <label class="chan" data-i18n-title="channelTip">
+      <label class="chan" data-i18n-title="channelTip" data-f="channel">
         <span class="sr" data-i18n="channel"></span>
         <select id="channelSel"></select>
       </label>
-      <button class="btn ghost sm" id="btnStop" data-i18n="stop"></button>
-      <button class="btn ghost sm" id="btnLeave" data-i18n="leave"></button>
+      <button class="btn ghost sm" id="btnStop" data-f="stop" data-i18n="stop"></button>
+      <button class="btn ghost sm" id="btnLeave" data-f="stop" data-i18n="leave"></button>
     </div>
   </section>
 
@@ -106,7 +106,7 @@
       <button class="tab" data-tab="playlists" data-i18n="myPlaylists"></button>
       <div class="tab-tools">
         <span class="muted small num" id="qTotal"></span>
-        <button class="btn ghost sm" id="btnClear" data-i18n="clear"></button>
+        <button class="btn ghost sm" id="btnClear" data-f="queue" data-i18n="clear"></button>
       </div>
     </div>
     <ul class="list queue" id="queueList"></ul>
@@ -114,11 +114,11 @@
     <div class="empty muted" id="queueEmpty" data-i18n="queueEmpty"></div>
     <div class="pl-view" id="plView" hidden>
       <div id="plIndex">
-        <form class="pl-new" id="plNewForm" autocomplete="off">
+        <form class="pl-new" id="plNewForm" data-f="playlists" autocomplete="off">
           <input id="plNewName" maxlength="60" data-i18n-ph="plNewPh">
           <button class="btn primary sm" data-i18n="plCreate"></button>
         </form>
-        <button class="btn ghost sm pl-savequeue" id="plSaveQueue" data-i18n="plSaveQueue"></button>
+        <button class="btn ghost sm pl-savequeue" id="plSaveQueue" data-f="playlists" data-i18n="plSaveQueue"></button>
         <ul class="list" id="plList"></ul>
         <div class="empty muted" id="plEmpty" data-i18n="plEmpty" hidden></div>
       </div>

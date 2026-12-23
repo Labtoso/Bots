@@ -65,7 +65,8 @@ const T = {
     on: 'an', off: 'aus', guest: 'Gast',
     serverSettings: 'Server', npPost: 'Laufenden Song posten', npChannel: 'Textkanal', webChannel: '/web erlaubt in',
     everywhere: 'Überall', npNoPerm: 'Der Bot darf in diesem Kanal nicht schreiben (Nachrichten senden, Links einbetten).', saved: 'Gespeichert',
-    own: 'Nur für dich', ownHidden: 'Unsichtbar (nicht in der Aktivität)', ownServers: 'Server & Panels', ownOpen: 'Öffnen', ownHere: 'hier offen', ownPaused: 'pausiert', switchServer: 'Server wechseln', ownViewers: '{n} im Panel', ownPeople: 'Gerade im Panel', ownBlocked: 'Gesperrt', ownBlock: 'Sperren', ownUnblock: 'Entsperren', ownBlockPh: 'Discord-Name oder ID', ownNobody: 'Niemand', ownYou: 'du', ownGuest: 'Gast', ownBlockedOk: '{n} ist gesperrt', ownHiddenOn: 'Du bist jetzt unsichtbar', ownHiddenOff: 'Du bist wieder sichtbar', ownLogs: 'Logs', ownYtdlp: 'yt-dlp aktualisieren', ownRevoke: 'Geteilte Links zurückziehen',
+    own: 'Nur für dich', ownHidden: 'Unsichtbar (nicht in der Aktivität)', ownServers: 'Server & Panels', ownOpen: 'Öffnen', ownHere: 'hier offen', ownPaused: 'pausiert', switchServer: 'Server wechseln', ownViewers: '{n} im Panel', ownPeople: 'Gerade im Panel', ownBlocked: 'Gesperrt', ownBlock: 'Sperren', ownUnblock: 'Entsperren', ownBlockPh: 'Discord-Name oder ID', ownNobody: 'Niemand', ownYou: 'du', ownGuest: 'Gast', ownBlockedOk: '{n} ist gesperrt', ownHiddenOn: 'Du bist jetzt unsichtbar', ownHiddenOff: 'Du bist wieder sichtbar', ownLogs: 'Logs', ownYtdlp: 'yt-dlp aktualisieren', ownRevoke: 'Geteilte Links zurückziehen', ownFeat: 'Funktionen', ownFeatN: '{n} gesperrt', ownOffline: 'nicht da', ownFeatHint: 'Antippen sperrt die Funktion, nochmal antippen gibt sie frei.', lockedMe: 'Das ist für dich gesperrt.',
+    f_play: 'Abspielen & hinzufügen', f_pause: 'Pause', f_skip: 'Überspringen', f_queue: 'Warteschlange ändern', f_stop: 'Stop & trennen', f_volume: 'Lautstärke', f_filter: 'Effekte', f_seek: 'Spulen', f_loop: 'Wiederholen & Autoplay', f_channel: 'Sprachkanal', f_playlists: 'Playlists bearbeiten', f_share: 'Link teilen', f_settings: 'Server-Einstellungen',
     ownStop: 'Überall stoppen', ownRestart: 'Bot neu starten', ownRestartAsk: 'Bot wirklich neu starten? Die Musik stoppt kurz, der Tunnel bekommt eine neue Adresse (dann /web).',
     ownRevoked: 'Alle geteilten Links gelten nicht mehr', ownStopped: 'Auf allen Servern gestoppt', ownRestarting: 'Bot startet neu …',
     upFor: 'läuft seit {t}', servers: 'Server', mem: 'Speicher', none: 'nichts',
@@ -116,7 +117,8 @@ const T = {
     on: 'on', off: 'off', guest: 'guest',
     serverSettings: 'Server', npPost: 'Post the current song', npChannel: 'Text channel', webChannel: '/web allowed in',
     everywhere: 'Everywhere', npNoPerm: 'The bot may not write in this channel (Send Messages, Embed Links).', saved: 'Saved',
-    own: 'Only you', ownHidden: 'Invisible (not in the activity)', ownServers: 'Servers & panels', ownOpen: 'Open', ownHere: 'open here', ownPaused: 'paused', switchServer: 'Switch server', ownViewers: '{n} watching', ownPeople: 'In the panel now', ownBlocked: 'Blocked', ownBlock: 'Block', ownUnblock: 'Unblock', ownBlockPh: 'Discord name or ID', ownNobody: 'Nobody', ownYou: 'you', ownGuest: 'guest', ownBlockedOk: '{n} is blocked', ownHiddenOn: 'You are invisible now', ownHiddenOff: 'You are visible again', ownLogs: 'Logs', ownYtdlp: 'Update yt-dlp', ownRevoke: 'Revoke shared links',
+    own: 'Only you', ownHidden: 'Invisible (not in the activity)', ownServers: 'Servers & panels', ownOpen: 'Open', ownHere: 'open here', ownPaused: 'paused', switchServer: 'Switch server', ownViewers: '{n} watching', ownPeople: 'In the panel now', ownBlocked: 'Blocked', ownBlock: 'Block', ownUnblock: 'Unblock', ownBlockPh: 'Discord name or ID', ownNobody: 'Nobody', ownYou: 'you', ownGuest: 'guest', ownBlockedOk: '{n} is blocked', ownHiddenOn: 'You are invisible now', ownHiddenOff: 'You are visible again', ownLogs: 'Logs', ownYtdlp: 'Update yt-dlp', ownRevoke: 'Revoke shared links', ownFeat: 'Features', ownFeatN: '{n} locked', ownOffline: 'away', ownFeatHint: 'Tap to lock a feature, tap again to unlock it.', lockedMe: 'This is locked for you.',
+    f_play: 'Play & add', f_pause: 'Pause', f_skip: 'Skip', f_queue: 'Edit queue', f_stop: 'Stop & disconnect', f_volume: 'Volume', f_filter: 'Effects', f_seek: 'Seek', f_loop: 'Repeat & autoplay', f_channel: 'Voice channel', f_playlists: 'Edit playlists', f_share: 'Share link', f_settings: 'Server settings',
     ownStop: 'Stop everywhere', ownRestart: 'Restart bot', ownRestartAsk: 'Really restart the bot? Music stops briefly and the tunnel gets a new address (then /web).',
     ownRevoked: 'All shared links are revoked', ownStopped: 'Stopped on all servers', ownRestarting: 'Bot is restarting …',
     upFor: 'up for {t}', servers: 'Servers', mem: 'Memory', none: 'nothing',
@@ -264,7 +266,29 @@ function restart() {
 }
 
 const nameHeader = () => (store.get('guestName', '') ? { 'X-Msik-Name': store.get('guestName', '') } : {});
+let myLocks = new Set();
+const CONTROL_FEATURE = {
+  toggle: 'pause', pause: 'pause', resume: 'pause', skip: 'skip', previous: 'skip', jump: 'skip',
+  stop: 'stop', leave: 'stop', seek: 'seek', volume: 'volume', loop: 'loop', autoplay: 'loop', filter: 'filter',
+  shuffle: 'queue', clear: 'queue', move: 'queue', remove: 'queue', join: 'channel',
+};
+const isLocked = (f) => !!f && myLocks.has(f);
+function featureOf(path, method, body) {
+  if (method === 'GET') return null;
+  if (path === '/api/queue' || /^\/api\/playlists\/[\w-]+\/play$/.test(path)) return 'play';
+  if (path.startsWith('/api/playlists')) return 'playlists';
+  if (/^\/api\/queue\/[\w-]+$/.test(path)) return 'queue';
+  if (path === '/api/control') return CONTROL_FEATURE[body?.action];
+  if (path === '/api/share') return 'share';
+  if (path === '/api/settings') return body && 'channelId' in body ? 'channel' : 'settings';
+  return null;
+}
+function applyLocks(list) {
+  myLocks = new Set(list || []);
+  document.querySelectorAll('[data-f]').forEach((n) => n.classList.toggle('locked', isLocked(n.dataset.f)));
+}
 async function api(path, { method = 'GET', body } = {}) {
+  if (isLocked(featureOf(path, method, body))) throw new Error(t('lockedMe'));
   const res = await fetch(session.api + path, {
     method,
     headers: { Authorization: `Bearer ${session.token}`, ...nameHeader(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
@@ -300,9 +324,9 @@ function predict(action, value) {
   s.local = true;
   render(s, true);
 }
-const control = (action, value) => (predict(action, value), api('/api/control', { method: 'POST', body: { action, value } }))
+const control = (action, value) => (isLocked(CONTROL_FEATURE[action]) ? (toast(t('lockedMe'), true), Promise.resolve()) : (predict(action, value), api('/api/control', { method: 'POST', body: { action, value } }))
   .then((s) => { render(s); return s; })
-  .catch((e) => { toast(e.message, true); api('/api/state').then(render).catch(() => {}); });
+  .catch((e) => { toast(e.message, true); api('/api/state').then(render).catch(() => {}); }));
 
 const fmt = (s) => {
   s = Math.max(0, Math.floor(s || 0));
@@ -330,8 +354,9 @@ function thumb(src) {
   img.onerror = () => box.replaceWith(el('div', 'thumb-ph'));
   return box;
 }
-function iconBtn(icon, title, onClick) {
+function iconBtn(icon, title, onClick, feat) {
   const b = el('button', 'icon-btn sm');
+  if (feat) { b.dataset.f = feat; b.classList.toggle('locked', isLocked(feat)); }
   b.innerHTML = svg(icon); b.title = title; b.type = 'button';
   b.addEventListener('click', (e) => { e.stopPropagation(); onClick(b); });
   return b;
@@ -477,10 +502,10 @@ function renderQueue(s) {
     tx.title = tr.title;
     const acts = el('div', 'acts');
     acts.append(
-      iconBtn('playSm', t('playNow'), () => control('jump', tr.id)),
-      ...(i > 0 ? [iconBtn('up', t('addNext'), () => control('move', { id: tr.id, to: 0 }))] : []),
-      iconBtn('listAdd', t('plAddTo'), (b) => openPlPicker(b, [tr])),
-      iconBtn('x', t('remove'), () => control('remove', tr.id)),
+      iconBtn('playSm', t('playNow'), () => control('jump', tr.id), 'skip'),
+      ...(i > 0 ? [iconBtn('up', t('addNext'), () => control('move', { id: tr.id, to: 0 }), 'queue')] : []),
+      iconBtn('listAdd', t('plAddTo'), (b) => openPlPicker(b, [tr]), 'playlists'),
+      iconBtn('x', t('remove'), () => control('remove', tr.id), 'queue'),
     );
     li.append(tx, el('span', 'd', tr.duration ? fmt(tr.duration) : ''), acts);
     li.addEventListener('dblclick', () => control('jump', tr.id));
@@ -504,7 +529,7 @@ function renderHistory(s) {
     const tx = el('div', 't');
     tx.append(el('b', '', tr.title), el('span', '', tr.artist || ''));
     const acts = el('div', 'acts');
-    acts.append(iconBtn('plus', t('add'), () => addTracks([tr])));
+    acts.append(iconBtn('plus', t('add'), () => addTracks([tr]), 'play'));
     li.append(tx, el('span', 'd', tr.duration ? fmt(tr.duration) : ''), acts);
     list.append(li);
   });
@@ -560,7 +585,7 @@ function updateEmpty() {
 
 let dragId = null;
 function dnd(li) {
-  li.addEventListener('dragstart', (e) => { dragId = li.dataset.id; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+  li.addEventListener('dragstart', (e) => { if (isLocked('queue')) { e.preventDefault(); return; } dragId = li.dataset.id; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
   li.addEventListener('dragend', () => { li.classList.remove('dragging'); dragId = null; clearDrop(); });
   li.addEventListener('dragover', (e) => {
     if (!dragId || dragId === li.dataset.id) return;
@@ -649,9 +674,9 @@ function showResults(r, q) {
     tx.title = tr.title;
     const acts = el('div', 'acts');
     acts.append(
-      iconBtn('playSm', t('playNowTip'), () => addTracks([tr], false, true)),
-      iconBtn('listAdd', t('plAddTo'), (b) => openPlPicker(b, [tr])),
-      iconBtn('plus', t('add'), () => addTracks([tr])),
+      iconBtn('playSm', t('playNowTip'), () => addTracks([tr], false, true), 'play'),
+      iconBtn('listAdd', t('plAddTo'), (b) => openPlPicker(b, [tr]), 'playlists'),
+      iconBtn('plus', t('add'), () => addTracks([tr]), 'play'),
     );
     li.append(tx, el('span', 'd', tr.duration ? fmt(tr.duration) : ''), acts);
     li.addEventListener('dblclick', () => addTracks([tr]));
@@ -672,7 +697,7 @@ function showResults(r, q) {
     tx.append(el('b', '', pl.title), el('span', '', [pl.count ? t('plCount', { n: pl.count }) : '', pl.artist].filter(Boolean).join(' · ')));
     tx.title = `${pl.title} · ${t('showPlaylist')}`;
     const acts = el('div', 'acts');
-    acts.append(iconBtn('plus', t('addPlaylist'), () => addPlaylist(pl.url)));
+    acts.append(iconBtn('plus', t('addPlaylist'), () => addPlaylist(pl.url), 'play'));
     li.append(tx, el('span', 'd', ''), acts);
     li.addEventListener('click', () => { $('searchInput').value = pl.url; doSearch(pl.url); });
     plList.append(li);
@@ -693,6 +718,7 @@ async function addPlaylist(url) {
 }
 
 async function addTracks(tracks, next = false, now = false) {
+  if (isLocked('play')) return toast(t('lockedMe'), true);
   if (state) {
     const s = { ...state, queue: [...state.queue] };
     const list = tracks.map((tr) => ({ ...tr, id: `tmp-${Math.random().toString(16).slice(2)}`, requester: sessInfo?.name }));
@@ -768,6 +794,7 @@ function connect() {
   es?.close();
   es = new EventSource(`${session.api}/api/events?token=${encodeURIComponent(session.token)}${store.get('guestName', '') ? `&name=${encodeURIComponent(store.get('guestName', ''))}` : ''}`);
   es.addEventListener('state', (e) => { setConn(true); render(JSON.parse(e.data)); });
+  es.addEventListener('locks', (e) => { applyLocks(JSON.parse(e.data)); if (state) render(state); });
   es.addEventListener('tick', (e) => {
     const d = JSON.parse(e.data);
     if (state && !seeking) { state.paused = d.paused; tickBase = { pos: d.position, at: performance.now() }; }
@@ -846,6 +873,7 @@ function showSession(s) {
     renderServerSwitch();
     if (s.user.avatar) { $('userAvatar').src = s.user.avatar; $('userAvatar').hidden = false; }
     $('userAvatar').title = s.user.name;
+    applyLocks(s.locks);
     sessInfo = { name: s.user.name, exp: s.expires, guest: !!s.user.guest, ctl: !!s.user.ctl, prank: !!s.user.prank };
     $('mshell').hidden = false;
     renderNav();
@@ -874,9 +902,9 @@ function renderPlIndex() {
     tx.append(el('b', '', p.name), el('span', '', plMeta(p)));
     const acts = el('div', 'acts');
     acts.append(
-      iconBtn('playSm', t('plPlay'), () => playPl(p.id, { replace: true })),
-      iconBtn('queueAdd', t('plToQueue'), () => playPl(p.id, {})),
-      iconBtn('trash', t('plDelete'), () => deletePl(p)),
+      iconBtn('playSm', t('plPlay'), () => playPl(p.id, { replace: true }), 'play'),
+      iconBtn('queueAdd', t('plToQueue'), () => playPl(p.id, {}), 'play'),
+      iconBtn('trash', t('plDelete'), () => deletePl(p), 'playlists'),
     );
     li.append(tx, el('span', 'd', p.duration ? fmt(p.duration) : ''), acts);
     li.addEventListener('click', () => showPl(p.id));
@@ -903,8 +931,8 @@ function renderPlDetail() {
     tx.append(el('b', '', tr.title), el('span', '', tr.artist || ''));
     const acts = el('div', 'acts');
     acts.append(
-      iconBtn('playSm', t('playNowTip'), () => addTracks([tr], false, true)),
-      iconBtn('plus', t('add'), () => addTracks([tr])),
+      iconBtn('playSm', t('playNowTip'), () => addTracks([tr], false, true), 'play'),
+      iconBtn('plus', t('add'), () => addTracks([tr]), 'play'),
       iconBtn('x', t('remove'), async () => {
         try { const r = await api(`/api/playlists/${p.id}/tracks/${tr.id}`, { method: 'DELETE' }); openPl = r.playlist; pls = r.playlists; renderPlDetail(); } catch (e) { toast(e.message, true); }
       }),
@@ -1081,11 +1109,43 @@ async function loadPeople() {
     const extra = [v.self ? t('ownYou') : '', v.guest ? t('ownGuest') : '', v.id && !v.self ? v.id : '', v.guild || ''].filter(Boolean).join(' · ');
     if (extra) nm.append(el('small', '', extra));
     li.append(nm);
-    if (!v.self) { const b = el('button', 'btn ghost sm danger', t('ownBlock')); b.onclick = () => block(v.id || v.name); li.append(b); }
+    if (v.offline) nm.querySelector('small')?.append(` · ${t('ownOffline')}`);
+    if (!v.self && v.key) {
+      const fb = el('button', `btn ghost sm feat-btn${v.locks?.length ? ' on' : ''}`, v.locks?.length ? t('ownFeatN', { n: v.locks.length }) : t('ownFeat'));
+      fb.setAttribute('aria-expanded', String(openLocks.has(v.key)));
+      fb.onclick = () => { if (openLocks.has(v.key)) openLocks.delete(v.key); else openLocks.add(v.key); loadPeople(); };
+      li.append(fb);
+    }
+    if (!v.self && !v.offline) { const b = el('button', 'btn ghost sm danger', t('ownBlock')); b.onclick = () => block(v.id || v.name); li.append(b); }
     ul.append(li);
+    if (!v.self && v.key && openLocks.has(v.key)) ul.append(lockRow(v, r.features || []));
   }
   if (!r.people.length) ul.append(el('li', 'empty-row', t('ownNobody')));
   renderBlocked(r.blocked);
+}
+const openLocks = new Set();
+function lockRow(v, features) {
+  const li = el('li', 'feat-row');
+  const box = el('div', 'feat-chips');
+  const cur = new Set(v.locks || []);
+  for (const f of features) {
+    const c = el('button', 'feat-chip', t(`f_${f}`));
+    c.type = 'button';
+    c.setAttribute('aria-pressed', String(cur.has(f)));
+    c.onclick = async () => {
+      const next = new Set(cur);
+      if (next.has(f)) next.delete(f); else next.add(f);
+      c.setAttribute('aria-pressed', String(next.has(f)));
+      try {
+        await api('/api/ctl/action', { method: 'POST', body: { action: 'locks', key: v.key, name: v.name, locks: [...next] } });
+        if (!next.size) openLocks.add(v.key);
+        loadPeople();
+      } catch (e) { c.setAttribute('aria-pressed', String(cur.has(f))); toast(e.message, true); }
+    };
+    box.append(c);
+  }
+  li.append(box, el('small', 'muted', t('ownFeatHint')));
+  return li;
 }
 function renderBlocked(list) {
   const ul = $('ownBlockedList'); ul.replaceChildren();
