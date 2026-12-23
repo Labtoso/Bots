@@ -41,7 +41,7 @@ const T = {
     language: 'Sprache', accent: 'Akzentfarbe', session: 'Sitzung', logout: 'Abmelden', validUntil: 'Gültig bis {t}',
     requestedBy: 'von {n}', added: '„{t}“ hinzugefügt', addedMany: '{n} Titel hinzugefügt', noResults: 'Keine Treffer',
     gateNoLink: 'Dashboard verbinden', gateNoLinkText: 'In drei Schritten verbunden:',
-    cStep1: 'Geh in Discord in einen Sprachkanal.', cStep2: 'Schreib /web in einen Textkanal.', cStep3: 'Klick auf den Link – fertig. Oder füg ihn hier ein:',
+    cStep1: 'Geh in Discord in einen Sprachkanal.', cStep2: 'Schreib /web in einen Textkanal.', cStep3: 'Klick auf den Link. Oder füg ihn hier ein:',
     pastePh: '/web-Link hier einfügen', backendPh: 'https://… oder /web-Link', pasteGo: 'Verbinden', pasteBad: 'Das ist kein /web-Link',
     gateOffline: 'Bot nicht erreichbar', gateOfflineText: 'Der Bot ist offline oder wurde neu gestartet. Hol dir mit /web einen neuen Link.',
     gateExpired: 'Sitzung abgelaufen', retry: 'Erneut versuchen', reconnecting: 'Verbindung wird wiederhergestellt',
@@ -92,7 +92,7 @@ const T = {
     notConnected: 'Not in a voice channel', language: 'Language', accent: 'Accent colour', session: 'Session',
     logout: 'Sign out', validUntil: 'Valid until {t}', requestedBy: 'by {n}', added: 'Added "{t}"', addedMany: 'Added {n} tracks',
     noResults: 'No results', gateNoLink: 'Connect the dashboard', gateNoLinkText: 'Connected in three steps:',
-    cStep1: 'Join a voice channel in Discord.', cStep2: 'Type /web in a text channel.', cStep3: 'Click the link, done. Or paste it here:',
+    cStep1: 'Join a voice channel in Discord.', cStep2: 'Type /web in a text channel.', cStep3: 'Click the link, or paste it here:',
     pastePh: 'Paste your /web link', backendPh: 'https://… or /web link', pasteGo: 'Connect', pasteBad: 'That is not a /web link',
     gateOffline: 'Bot unreachable', gateOfflineText: 'The bot is offline or was restarted. Get a new link with /web.',
     gateExpired: 'Session expired', retry: 'Try again', reconnecting: 'Reconnecting',
@@ -1174,7 +1174,7 @@ function applyLang() {
   if (!$('help').hidden) renderHelp();
   if (state) render(state, true);
 }
-const ACCENTS = { orange: '#d9773a', green: '#4f9d69', red: '#c9524a' };
+const ACCENTS = { titan: '#c9ab8c', alpine: '#7fa58a', rose: '#dca595', starlight: '#e6dac4', bordeaux: '#b5566a' };
 function markSwatches() {
   const a = document.body.dataset.accent;
   document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('active', b.dataset.accent === a));
@@ -1185,12 +1185,12 @@ function setAccent(a) {
   applyAccent(a);
 }
 function applyAccent(a) {
-  if (!ACCENTS[a]) a = 'orange';
+  if (!ACCENTS[a]) a = 'titan';
   document.body.dataset.accent = a;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0f1115');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0e0d0c');
   markSwatches();
   const c = ACCENTS[a];
-  document.querySelector('link[rel=icon]').href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${c}"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" fill="#fff"/></svg>`)}`;
+  document.querySelector('link[rel=icon]').href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${c}"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" fill="#15130f"/></svg>`)}`;
 }
 function openDrawer(open) {
   $('drawer').classList.toggle('open', open);
@@ -1212,7 +1212,7 @@ function toast(msg, err = false) {
 
 /* ---------- tutorial ---------- */
 const README = 'https://github.com/Labtoso/Bots/tree/Msik#readme';
-const SW = '<div class="help-swatches"><button class="sw" data-accent="orange" style="--c:#d9773a"></button><button class="sw" data-accent="green" style="--c:#4f9d69"></button><button class="sw" data-accent="red" style="--c:#c9524a"></button></div>';
+const SW = '<div class="help-swatches"><button class="sw" data-accent="titan" style="--c:#c9ab8c" title="Wüstentitan"></button><button class="sw" data-accent="alpine" style="--c:#7fa58a" title="Alpengrün"></button><button class="sw" data-accent="rose" style="--c:#dca595" title="Roségold"></button><button class="sw" data-accent="starlight" style="--c:#e6dac4" title="Sternenlicht"></button><button class="sw" data-accent="bordeaux" style="--c:#b5566a" title="Bordeaux"></button></div>';
 const CMD = (c) => `<div class="cmd"><code>${c}</code><button class="btn sm copy" type="button" data-copy="${c}"></button></div>`;
 const GUIDE = {
   de: [
@@ -1420,7 +1420,6 @@ $('logout').onclick = () => {
   if (b) { delete b.token; saveBackends(); }
   session = null; openDrawer(false); renderBackends(); showGate('none');
 };
-/* paste a /web link (or just the part after #) into the gate to connect */
 function useLink(text) {
   const m = String(text || '').match(/[#&?]?(api=[^\s&#]+&t=[^\s&#]+)/);
   if (!m) return false;
@@ -1575,7 +1574,7 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   updateEmpty();
 }));
 
-applyAccent(store.get('accent', 'orange'));
+applyAccent(store.get('accent', 'titan'));
 applyLang();
 loadPresetBackends().then(() => {
   renderBackends();

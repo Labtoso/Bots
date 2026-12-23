@@ -6,7 +6,7 @@
   --hover: #222733;
   --text: #e7e9ee;
   --muted: #8a92a5;
-  --accent: #d9773a;
+  --accent: #c9ab8c;
   --accent-ink: #ffffff;
   --ok: #22c55e;
   --bad: #ef4444;
@@ -15,8 +15,10 @@
   --r-panel: 16px;
   color-scheme: dark;
 }
-body[data-accent="green"] { --accent: #4f9d69; }
-body[data-accent="red"] { --accent: #c9524a; }
+body[data-accent="alpine"] { --accent: #7fa58a; }
+body[data-accent="rose"] { --accent: #dca595; }
+body[data-accent="starlight"] { --accent: #e6dac4; }
+body[data-accent="bordeaux"] { --accent: #b5566a; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -413,7 +415,6 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
 .snav .nav-legal { display: block; margin: 14px 10px 4px; font-size: 12px; }
 .gate-legal { margin-top: 18px; }
 
-/* ===================== V2 layout: use the whole window ===================== */
 .ambient {
   position: fixed; inset: -10%; z-index: -1; pointer-events: none;
   background-size: cover; background-position: center;

@@ -12,7 +12,7 @@
     texts: {
       /* header, gate, backends */
       'Menü': 'Menu', 'Einstellungen': 'Settings', 'Akzentfarbe': 'Accent colour', 'Sprache': 'Language',
-      'Violett': 'Violet', 'Orange': 'Orange', 'Sand': 'Sand', 'Blau': 'Blue', 'Grün': 'Green', 'Pink': 'Pink', 'Grau': 'Grey', 'Rot': 'Red',
+      'Violett': 'Violet', 'Wüstentitan': 'Desert Titanium', 'Alpengrün': 'Alpine Green', 'Roségold': 'Rose Gold', 'Sternenlicht': 'Starlight', 'Bordeaux': 'Bordeaux', 'Blau': 'Blue', 'Grün': 'Green', 'Pink': 'Pink', 'Grau': 'Grey', 'Rot': 'Red',
       'Kein Panel-Link': 'No panel link',
       'Schreib': 'Type',
       'auf deinem Discord-Server. Der Link öffnet das Panel und verbindet das Backend automatisch.': 'on your Discord server. The link opens the panel and connects the backend automatically.',
@@ -29,7 +29,7 @@
       'Läuft der Bot? Nach einem Neustart ändert sich bei einem Cloudflare-Tunnel die Adresse, dann einfach /aio nochmal eingeben.': 'Is the bot running? With a Cloudflare tunnel the address changes after a restart, just type /aio again.',
       'Backend wählen': 'Choose backend',
       'Klick auf ein Backend, um es zu benutzen, oder füge eins hinzu.': 'Click a backend to use it, or add one.',
-      'Backends': 'Backends', 'Panel verbinden': 'Connect the panel', 'In zwei Schritten verbunden:': 'Connected in two steps:', 'Schreib /aio auf deinem Discord-Server.': 'Type /aio on your Discord server.', 'Klick auf den Link, fertig. Oder füg ihn hier ein:': 'Click the link, done. Or paste it here:', '/aio-Link hier einfügen': 'Paste your /aio link', 'Verbinden': 'Connect', 'Das ist kein /aio-Link': 'That is not an /aio link', 'https://… (Backend-Adresse oder /aio-Link)': 'https://… (backend address or /aio link)', 'Entfernen': 'Remove', 'Noch kein Backend.': 'No backend yet.',
+      'Backends': 'Backends', 'Panel verbinden': 'Connect the panel', 'In zwei Schritten verbunden:': 'Connected in two steps:', 'Schreib /aio auf deinem Discord-Server.': 'Type /aio on your Discord server.', 'Klick auf den Link. Oder füg ihn hier ein:': 'Click the link, or paste it here:', '/aio-Link hier einfügen': 'Paste your /aio link', 'Verbinden': 'Connect', 'Das ist kein /aio-Link': 'That is not an /aio link', 'https://… (Backend-Adresse oder /aio-Link)': 'https://… (backend address or /aio link)', 'Entfernen': 'Remove', 'Noch kein Backend.': 'No backend yet.',
       'https://… (Backend-Adresse)': 'https://… (backend address)',
       'Die Adresse steht nach der Installation in der Konsole bzw. in Proxmox in den Notizen des Containers.': 'After the installation the address is shown in the console, or in Proxmox in the notes of the container.',
       'Ungültige Adresse (https://…)': 'Invalid address (https://…)',

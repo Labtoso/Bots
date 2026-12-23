@@ -8,142 +8,185 @@
 <link rel="icon" href="Msik/icon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; --bg: #0e0d0c; --line: rgba(255,255,255,.075); --panel: #171614; --muted: #a39a8e; --text: #f2eee7; --accent: #d9773a; --aio: #4f9d69; }
+  :root { color-scheme: dark; --bg: #0e0d0c; --ink: #0e0d0c; --cream: #f2eee7; --line: rgba(242,238,231,.12); --panel: #171614; --muted: #a39a8e; --text: #f2eee7; --accent: #c9ab8c; --aio: #7fa58a; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; min-height: 100vh; color: var(--text); font: 16px/1.55 Karla, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
-    display: flex; flex-direction: column; align-items: center; padding: 0 16px 32px; }
-  main { width: min(980px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  p { margin: 0 0 10px; color: #c9cdd8; }
+    display: flex; flex-direction: column; align-items: center; padding: 0 20px 40px; }
+  main { width: min(1060px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  p { margin: 0 0 10px; color: #d8d2c8; }
   a { color: var(--accent); }
-  code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  .muted { color: var(--muted); font-size: 13px; }
+  code { font: 13.5px ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .hand { font-family: Caveat, cursive; font-weight: 700; }
 
-  .hero { text-align: center; padding: 72px 0 8px; }
-  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--line);
-    background: rgba(255,255,255,.04); font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
-  .badge b { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 700; }
-  .hero h1 { font-family: Caveat, cursive; font-size: clamp(48px, 8vw, 84px); line-height: 1; font-weight: 700; margin: 0 0 18px; color: var(--text); }
-  .hero h1 em { font-style: normal; color: var(--accent); }
-  .hero p { font-size: 17px; color: var(--muted); max-width: 600px; margin: 0 auto 26px; }
-  .hero .cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  /* hero */
+  .hero { position: relative; padding: 96px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; }
+  .hero h1 { font-family: Caveat, cursive; font-size: clamp(56px, 9.5vw, 112px); line-height: .92; font-weight: 700; margin: 0 0 22px; color: var(--cream); letter-spacing: -.01em; }
+  .hero h1 em { font-style: normal; color: var(--accent); position: relative; white-space: nowrap; }
+  .hero h1 .scribble { position: absolute; left: -2%; bottom: -.12em; width: 104%; height: .32em; overflow: visible; pointer-events: none; }
+  .hero h1 .scribble path { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw .9s cubic-bezier(.6,.1,.2,1) 1.4s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .hero h1.title { font-size: clamp(120px, 22vw, 260px); line-height: .8; margin: 0 0 26px; }
+  .hero h1.title em { display: inline-block; }
+  .hero h1.title .ch { display: inline-block; opacity: 0; transform: translateY(-.6em) rotate(-12deg); animation: drop .9s cubic-bezier(.34,1.56,.64,1) forwards; animation-delay: calc(var(--i) * 90ms + 100ms);
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1), color .2s; }
+  .hero h1.title .ch.live { opacity: 1; animation: none; transform: none; }
+  .hero h1.title .ch.live:hover { transform: translateY(-.12em) rotate(-6deg) scale(1.06); }
+  .hero h1.title .dot { display: inline-block; color: #fff; transform: scale(0); animation: dotpop .6s cubic-bezier(.34,1.8,.64,1) .65s forwards; }
+  @keyframes drop { to { opacity: 1; transform: none; } }
+  @keyframes dotpop { 0% { transform: scale(0); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+  .hero h1.title .scribble { bottom: -.02em; height: .14em; }
+  .hero h1.title .scribble path { animation-delay: .8s; stroke-width: 6; }
+  .hero .lead { font-size: 19px; color: var(--muted); max-width: 520px; margin: 0 0 30px; }
+  .hero .cta { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .hero .side { font-family: Caveat, cursive; font-size: 28px; color: var(--muted); text-align: center; transform: rotate(-6deg); padding-bottom: 12px; }
+  .hero .side svg { display: block; margin: 6px auto 0; width: 70px; height: 90px; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .hero .side svg path { stroke-dasharray: 200; stroke-dashoffset: 200; animation: draw 1s ease 1.2s forwards; }
 
-  .bots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .bot { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 20px; color: inherit; text-decoration: none; }
-  .bot::before { content: ""; position: absolute; inset: auto -60px -80px auto; width: 240px; height: 240px; border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%); pointer-events: none; transition: transform .4s; }
-  .bot:hover::before { transform: scale(1.25); }
+  /* buttons with a hard shadow you can press down */
+  .btn { --sh: #000; border: 2px solid var(--ink); background: var(--cream); color: var(--ink); border-radius: 10px; padding: 10px 18px; font: inherit; font-size: 15px; font-weight: 700;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 4px 4px 0 var(--sh); transition: transform .12s, box-shadow .12s; flex: none; }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--sh); }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--sh); transition-duration: .05s; }
+  .btn.sm { padding: 6px 12px; font-size: 13.5px; box-shadow: 3px 3px 0 var(--sh); }
+  .btn.sm:active { transform: translate(3px, 3px); }
+  .btn.primary { background: var(--accent); color: var(--ink); }
+  .btn.ghost { background: transparent; color: var(--cream); border-color: var(--line); box-shadow: none; }
+  .btn.ghost:hover { border-color: var(--cream); transform: none; }
+  .link-hand { font-family: Caveat, cursive; font-size: 26px; color: var(--cream); text-decoration: none; border-bottom: 2px dashed var(--muted); line-height: 1.1; }
+  .link-hand:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* bots as stickers */
+  .bots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 34px; padding: 6px 8px 10px; }
+  .bot { --c: var(--accent); position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 26px 22px; border-radius: 18px; color: var(--ink); text-decoration: none;
+    background: var(--c); border: 2px solid var(--ink); box-shadow: 8px 8px 0 #000; transform: rotate(-1.2deg); transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+  .bot.aio { --c: var(--aio); transform: rotate(1.1deg); }
+  .bot:hover { box-shadow: 12px 12px 0 #000; }
+  .bot:active { transform: rotate(0) translate(4px, 4px); box-shadow: 2px 2px 0 #000; transition-duration: .08s; }
   .bot header { display: flex; align-items: center; gap: 14px; }
-  .bot header svg { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
-  .bot h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
-  .bot header span { color: var(--muted); font-size: 13.5px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips span { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: #c9cdd8; }
-  .bot .go { margin-top: auto; display: flex; gap: 8px; }
+  .bot header svg { width: 56px; height: 56px; flex: none; }
+  .bot h2 { margin: 0; font-family: Caveat, cursive; font-size: 46px; line-height: .9; }
+  .bot header span { font-weight: 600; opacity: .8; }
+  .bot .feat { margin: 4px 0 6px; font-weight: 500; line-height: 1.6; }
+  .bot .feat i { font-style: normal; opacity: .55; padding: 0 2px; }
+  .bot .go { margin-top: auto; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .bot .go b { background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: 9px; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .bot:hover .go b { transform: translateX(4px); }
+  .tape { position: absolute; top: -13px; left: 50%; width: 92px; height: 26px; transform: translateX(-50%) rotate(-3deg); background: rgba(242,238,231,.55); border-radius: 2px; mix-blend-mode: screen; }
 
-  .card { background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012)), var(--panel); border: 1px solid var(--line);
-    border-radius: 20px; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 12px 40px -18px rgba(0,0,0,.7); }
-  .wizard { padding: 26px; }
-  .wizard > h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.02em; }
-  .wizard > .muted { margin: 0 0 20px; font-size: 14px; }
-  .step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
-  .step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; background: var(--accent);
-    }
-  .step h3 { margin: 4px 0 10px; font-size: 15.5px; }
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
-  .seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 16px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 500; transition: background .15s, color .15s; }
-  .seg button:hover { color: var(--text); }
-  .seg button.on { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent) inset; }
-  .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .todo li { display: flex; gap: 10px; align-items: baseline; color: #c9cdd8; font-size: 14px; }
-  .todo li::before { content: "✓"; color: var(--accent); font-weight: 700; flex: none; }
-  .cmd { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 10px 14px; margin-bottom: 10px; }
-  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; color: #dfe3ee; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-  .btn { border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.045); color: var(--text); border-radius: 10px; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 500;
-    text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: background .15s, transform .15s, filter .15s; flex: none; }
-  .btn:hover { background: rgba(255,255,255,.085); }
-  .btn:active { transform: translateY(1px); }
-  .btn.sm { padding: 5px 12px; font-size: 13px; }
-  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.18) inset; }
-  .btn.primary:hover { filter: brightness(1.08); }
-  .btn.aio { --accent: var(--aio); }
-  .paste { display: flex; gap: 8px; }
-  .paste input { flex: 1; min-width: 0; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.13); border-radius: 10px; padding: 9px 12px; color: var(--text); font: inherit; outline: none; }
-  .paste input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .err { color: #fca5a5; font-size: 13px; margin-top: 6px; }
+  /* boxes */
+  .box { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 8px 8px 0 #000; padding: 30px; }
+  .sec-title { display: flex; align-items: baseline; gap: 14px; margin: 0 0 6px; }
+  .sec-title h2 { margin: 0; font-family: Caveat, cursive; font-size: 46px; line-height: 1; color: var(--cream); }
+  .box > .muted { margin: 0 0 18px; }
+  .step { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; padding: 18px 0; border-top: 1.5px dashed var(--line); }
+  .step .n { font-family: Caveat, cursive; font-size: 52px; line-height: .8; color: var(--accent); font-weight: 700; transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+  .step:hover .n { transform: rotate(-10deg) scale(1.1); }
+  .step h3 { margin: 2px 0 12px; font-size: 17px; font-weight: 700; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+  .seg button { border: 2px solid var(--line); background: transparent; color: var(--cream); padding: 8px 16px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600; transition: transform .15s, box-shadow .15s, background .15s, border-color .15s; }
+  .seg button:hover { border-color: var(--cream); }
+  .seg button.on { background: var(--cream); color: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); transform: translate(-1px, -1px); }
+  .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .todo li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; color: #d8d2c8; font-size: 15px; }
+  .todo li::before { content: "✓"; font-family: Caveat, cursive; font-size: 24px; line-height: .9; color: var(--accent); font-weight: 700; }
+  .cmd { display: flex; align-items: center; gap: 10px; background: #000; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 12px 12px 16px; margin-bottom: 12px; }
+  .cmd::before { content: "$"; font: 700 14px ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; color: var(--cream); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .paste { display: flex; gap: 12px; }
+  .paste input { flex: 1; min-width: 0; background: #000; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 14px; color: var(--text); font: inherit; outline: none; transition: border-color .2s; }
+  .paste input:focus { border-color: var(--accent); }
+  .err { color: #e8a08f; font-size: 14px; margin-top: 8px; }
 
-  .faq { padding: 8px 26px; }
-  details { border-top: 1px solid var(--line); padding: 14px 0; }
-  details:first-child { border-top: 0; }
-  summary { font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
-  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 18px; line-height: 1; }
+  .faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 40px; }
+  details { border-top: 1.5px dashed var(--line); padding: 16px 0; }
+  summary { font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-family: Caveat, cursive; color: var(--accent); font-size: 28px; line-height: .7; }
   details[open] summary::after { content: "–"; }
-  details p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  details p { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
 
-  footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 13px; text-align: center; }
+  footer .hand { display: block; font-size: 26px; color: var(--cream); margin-bottom: 4px; }
   .legal-link { color: inherit; text-decoration: none; }
   .legal-link:hover { color: var(--text); text-decoration: underline; }
   .set-legal { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
-  body[data-accent="green"] { --accent: #4f9d69; }
-  body[data-accent="red"] { --accent: #c9524a; }
-  .gear { position: fixed; top: 14px; left: 14px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; padding: 0;
-    border: 1px solid var(--line); background: rgba(18,20,27,.7); backdrop-filter: blur(10px); color: var(--muted); z-index: 5; }
-  .gear:hover, .gear[aria-expanded="true"] { color: var(--text); background: #1c2029; }
+  body[data-accent="alpine"] { --accent: #7fa58a; }
+  body[data-accent="rose"] { --accent: #dca595; }
+  body[data-accent="starlight"] { --accent: #e6dac4; }
+  body[data-accent="bordeaux"] { --accent: #b5566a; }
+  .gear { position: fixed; top: 14px; left: 14px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; padding: 0;
+    border: 1.5px solid var(--line); background: rgba(14,13,12,.8); color: var(--muted); z-index: 5; transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+  .gear:hover, .gear[aria-expanded="true"] { color: var(--text); transform: rotate(60deg); }
   .gear svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .settings { position: fixed; top: 60px; left: 14px; width: 220px; padding: 14px 16px; border-radius: 14px; z-index: 5; }
+  .settings { position: fixed; top: 62px; left: 14px; width: 220px; padding: 14px 16px; border-radius: 14px; z-index: 5; background: var(--panel); border: 1.5px solid var(--line); box-shadow: 6px 6px 0 #000; }
   .settings .label { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
   .swatches { display: flex; gap: 12px; }
-  .sw { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--c); padding: 0; outline-offset: 3px; }
+  .sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); background: var(--c); padding: 0; outline-offset: 3px; }
   .sw.active { outline: 2px solid var(--text); }
-  @media (max-width: 600px) { .hero { padding-top: 70px; } .wizard, .faq { padding-left: 18px; padding-right: 18px; } .step { grid-template-columns: 1fr; gap: 6px; } }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; padding-top: 80px; }
+    .hero .side { display: none; }
+    .box { padding: 22px 18px; box-shadow: 5px 5px 0 #000; }
+    .step { grid-template-columns: 40px minmax(0, 1fr); }
+    .bots { gap: 26px; }
+  }
   /* every clickable thing gets the hand cursor */
   button, a[href], select, summary, label:has(input[type=checkbox]), label:has(input[type=radio]), input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], .switch, [role=button], [onclick] { cursor: pointer; }
   button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
 </style>
 <link rel="stylesheet" href="v2.css">
 </head>
-<body data-accent="orange">
+<body data-accent="titan">
 <button class="gear" id="gear" title="Einstellungen" aria-label="Einstellungen" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
-<div class="settings card" id="settings" hidden>
+<div class="settings" id="settings" hidden>
   <span class="label">Akzentfarbe</span>
   <div class="swatches">
-    <button class="sw" data-accent="orange" style="--c:#d9773a" title="Orange" aria-label="Orange"></button>
-    <button class="sw" data-accent="green" style="--c:#4f9d69" title="Grün" aria-label="Grün"></button>
-    <button class="sw" data-accent="red" style="--c:#c9524a" title="Rot" aria-label="Rot"></button>
+    <button class="sw" data-accent="titan" style="--c:#c9ab8c" title="Wüstentitan" aria-label="Wüstentitan"></button>
+    <button class="sw" data-accent="alpine" style="--c:#7fa58a" title="Alpengrün" aria-label="Alpengrün"></button>
+    <button class="sw" data-accent="rose" style="--c:#dca595" title="Roségold" aria-label="Roségold"></button>
+    <button class="sw" data-accent="starlight" style="--c:#e6dac4" title="Sternenlicht" aria-label="Sternenlicht"></button>
+    <button class="sw" data-accent="bordeaux" style="--c:#b5566a" title="Bordeaux" aria-label="Bordeaux"></button>
   </div>
   <div class="set-legal"><a class="legal-link" href="https://labtoso.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a></div>
 </div>
 
 <main>
   <section class="hero">
-    <h1><span class="ln">Deine Discord-Bots.</span><span class="ln"><em>Ein Klick</em> zum Panel.</span></h1>
-    <p>Msik spielt Musik, AIO kümmert sich um den Rest. In ein paar Minuten eingerichtet, gesteuert im Browser.</p>
-    <div class="cta"><a class="btn primary" href="#setup">Jetzt einrichten</a><a class="btn" href="#connect">Ich hab schon einen Bot</a></div>
+    <div>
+      <h1 class="title" aria-label="Bots."><em><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">o</span><span class="ch" style="--i:2">t</span><span class="ch" style="--i:3">s</span><svg class="scribble" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 60 4, 120 18, 180 9 S 270 6, 297 12"/></svg></em><span class="dot">.</span></h1>
+      <p class="lead">Msik für Musik, AIO für alles andere. Läuft auf deinem PC, deinem Server oder in Proxmox.</p>
+      <div class="cta"><a class="btn primary" href="#setup">Jetzt einrichten</a><a class="link-hand" href="#connect">schon installiert?</a></div>
+    </div>
+    <div class="side" aria-hidden="true">hier lang<svg viewBox="0 0 70 90"><path d="M40 4 C 18 22, 52 42, 30 70 M30 70 L 18 58 M30 70 L 40 56"/></svg></div>
   </section>
 
   <section class="reveal bots">
-    <a class="bot card" href="Msik/" style="--c:var(--accent)">
+    <a class="bot" href="Msik/">
+      <span class="tape"></span>
       <header>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" style="fill:var(--accent)"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" fill="#fff"/></svg>
-        <div><h2>Msik</h2><span>Musik-Bot mit Live-Dashboard</span></div>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0e0d0c"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" style="fill:var(--accent)"/></svg>
+        <div><h2>Msik</h2><span>Musik-Bot</span></div>
       </header>
-      <div class="chips"><span>YouTube &amp; Spotify</span><span>Live-Suche</span><span>Playlists</span><span>Effekte</span><span>Mehrere Server</span></div>
-      <div class="go"><span class="btn primary sm">Dashboard öffnen</span></div>
+      <p class="feat" style="color:inherit">YouTube &amp; Spotify <i>/</i> Live-Suche <i>/</i> Playlists <i>/</i> Effekte <i>/</i> mehrere Server</p>
+      <div class="go"><b>Dashboard öffnen →</b></div>
     </a>
-    <a class="bot card" href="AIO/" style="--c:var(--aio)">
+    <a class="bot aio" href="AIO/">
+      <span class="tape"></span>
       <header>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#4f9d69"/><path d="M20 18h10v10H20zM34 18h10v10H34zM20 36h10v10H20z" fill="#fff"/><path d="M34 36h10v10H34z" fill="#fff" opacity=".55"/></svg>
-        <div><h2>AIO</h2><span>All-in-One-Bot für deinen Server</span></div>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0e0d0c"/><path d="M20 18h10v10H20zM34 18h10v10H34zM20 36h10v10H20z" fill="#7fa58a"/><path d="M34 36h10v10H34z" fill="#7fa58a" opacity=".55"/></svg>
+        <div><h2>AIO</h2><span>Moderation, Level, Tickets und mehr</span></div>
       </header>
-      <div class="chips"><span>Moderation</span><span>Willkommen</span><span>Level</span><span>Tickets</span><span>Minecraft</span><span>Embeds</span></div>
-      <div class="go"><span class="btn primary sm aio">Panel öffnen</span></div>
+      <p class="feat" style="color:inherit">Moderation <i>/</i> Willkommen <i>/</i> Level <i>/</i> Tickets <i>/</i> Minecraft <i>/</i> Embeds</p>
+      <div class="go"><b>Panel öffnen →</b></div>
     </a>
   </section>
 
-  <section class="reveal card wizard" id="setup">
-    <h2>Einrichten in 4 Schritten</h2>
-    <p class="muted">Wähl aus, was du willst. Der Befehl unten passt sich an.</p>
+<section class="reveal box" id="setup">
+    <div class="sec-title"><h2>Einrichten</h2></div>
+    <p class="muted">Bot und System wählen, dann den Befehl kopieren.</p>
 
     <div class="step">
       <span class="n">1</span>
@@ -167,7 +210,7 @@
       <div>
         <h3>Bot-Token holen</h3>
         <ul class="todo" id="tokenTodo"></ul>
-        <div class="row" style="margin-top:12px"><a class="btn sm" href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Developer Portal öffnen</a></div>
+        <div class="row" style="margin-top:12px"><a class="btn sm ghost" href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Developer Portal öffnen</a></div>
       </div>
     </div>
 
@@ -175,7 +218,7 @@
       <span class="n">4</span>
       <div>
         <h3>Installieren</h3>
-        <div class="row" id="dlRow"><a class="btn primary" id="dlBtn" download>Install.bat herunterladen</a><span class="muted">Doppelklick, Token einfügen, fertig.</span></div>
+        <div class="row" id="dlRow"><a class="btn primary" id="dlBtn" download>Install.bat herunterladen</a><span class="muted">Doppelklick, dann Token einfügen.</span></div>
         <p class="muted" id="cmdLabel">Oder in PowerShell einfügen:</p>
         <div class="cmd"><code id="cmd"></code><button class="btn sm" data-copy>Kopieren</button></div>
         <p class="muted" id="afterHint"></p>
@@ -183,9 +226,9 @@
     </div>
   </section>
 
-  <section class="reveal card wizard" id="connect">
-    <h2>Verbinden</h2>
-    <p class="muted">Der Bot läuft? Dann schreib auf deinem Server <code>/web</code> (Msik) oder <code>/aio</code> (AIO) und klick auf den Link. Du kannst ihn auch hier einfügen, er öffnet dann das richtige Panel.</p>
+    <section class="reveal box" id="connect">
+    <div class="sec-title"><h2>Verbinden</h2></div>
+    <p class="muted">Schreib auf deinem Server <code>/web</code> (Msik) oder <code>/aio</code> (AIO) und klick auf den Link. Du kannst ihn auch hier einfügen.</p>
     <form class="paste" id="pasteForm" autocomplete="off">
       <input id="pasteInput" placeholder="/web- oder /aio-Link einfügen" aria-label="Panel-Link">
       <button class="btn primary">Verbinden</button>
@@ -193,15 +236,19 @@
     <div class="err" id="pasteErr" hidden>Das ist kein Panel-Link. Er sieht so aus: bot.labtoso.de/Msik/#api=…&amp;t=…</div>
   </section>
 
-  <section class="reveal card faq">
-    <details><summary>Updates?</summary><p>Linux und Proxmox aktualisieren sich alle 15 Minuten selbst, ohne laufende Musik zu unterbrechen. Unter Windows den Installer einfach nochmal starten. Einstellungen und Token bleiben immer erhalten.</p></details>
-    <details><summary>Linux: HTTPS und Domain</summary><p>Debian, Ubuntu oder Fedora. Mit eigener Domain richtet der Installer HTTPS über Caddy ein, sonst gibt es einen Cloudflare-Tunnel. Die Bots laufen als Dienste <code>msik</code> und <code>aio</code>.</p></details>
-    <details><summary>Proxmox: was passiert genau?</summary><p>In der Shell der Proxmox-Node einfügen. Es legt einen Debian-LXC-Container an (Standard: 2 Kerne, 1 GB RAM, 6 GB, DHCP), „Erweitert“ lässt dich alles einstellen. AIO kommt in denselben Container wie Msik, der heißt dann „Bots“. Backend-Adressen und Einladungslinks stehen am Ende in der Shell und beim Container unter Übersicht → Notizen. Nochmal ausführen aktualisiert ohne Rückfragen.</p></details>
-    <details><summary>Warum zwei Tokens bei „Beide“?</summary><p>Jeder Bot ist eine eigene Application im Developer Portal. So haben beide eigene Namen, Bilder und Rechte. Der Installer fragt nacheinander und prüft jeden Token sofort.</p></details>
-    <details><summary>Ausführliche Anleitungen</summary><p><a href="Msik/#guide">Msik Schritt für Schritt</a> · <a href="AIO/#anleitung">AIO Schritt für Schritt</a></p></details>
+  <section class="reveal">
+    <div class="sec-title" style="margin-bottom:10px"><h2>Fragen</h2></div>
+    <div class="faq">
+
+      <details><summary>Updates?</summary><p>Linux und Proxmox aktualisieren sich alle 15 Minuten selbst, ohne laufende Musik zu unterbrechen. Unter Windows den Installer einfach nochmal starten. Einstellungen und Token bleiben immer erhalten.</p></details>
+      <details><summary>Linux: HTTPS und Domain</summary><p>Debian, Ubuntu oder Fedora. Mit eigener Domain richtet der Installer HTTPS über Caddy ein, sonst gibt es einen Cloudflare-Tunnel. Die Bots laufen als Dienste <code>msik</code> und <code>aio</code>.</p></details>
+      <details><summary>Proxmox: was passiert genau?</summary><p>In der Shell der Proxmox-Node einfügen. Es legt einen Debian-LXC-Container an (Standard: 2 Kerne, 1 GB RAM, 6 GB, DHCP), „Erweitert“ lässt dich alles einstellen. AIO kommt in denselben Container wie Msik, der heißt dann „Bots“. Backend-Adressen und Einladungslinks stehen am Ende in der Shell und beim Container unter Übersicht → Notizen. Nochmal ausführen aktualisiert ohne Rückfragen.</p></details>
+      <details><summary>Warum zwei Tokens bei „Beide“?</summary><p>Jeder Bot ist eine eigene Application im Developer Portal. So haben beide eigene Namen, Bilder und Rechte. Der Installer fragt nacheinander und prüft jeden Token sofort.</p></details>
+      <details><summary>Ausführliche Anleitungen</summary><p><a href="Msik/#guide">Msik Schritt für Schritt</a> · <a href="AIO/#anleitung">AIO Schritt für Schritt</a></p></details>
+      </div>
   </section>
 </main>
-<footer>© LabtosoStudios · <a class="legal-link" href="https://labtoso.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a></footer>
+<footer><span class="hand">gebaut von Labtoso</span>© LabtosoStudios · <a class="legal-link" href="https://labtoso.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a></footer>
 <script>
   const BASE = 'https://bot.labtoso.de';
   const PATH = { msik: '', aio: '/AIO', all: '/all' };
@@ -238,7 +285,7 @@
     if (sel.bot === 'all') todo.push('Das Ganze zweimal: eine Application für Msik, eine für AIO');
     todo.push('Den Token fragt der Installer gleich ab und prüft ihn sofort');
     $('tokenTodo').replaceChildren(...todo.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-    $('afterHint').textContent = `Danach öffnet sich der Einladungslink für deinen Server. Dann ${sel.bot === 'aio' ? '/aio' : sel.bot === 'all' ? '/web bzw. /aio' : 'in einen Sprachkanal gehen und /web'} eingeben, fertig.`;
+    $('afterHint').textContent = `Danach öffnet sich der Einladungslink für deinen Server. Dann ${sel.bot === 'aio' ? '/aio' : sel.bot === 'all' ? '/web bzw. /aio' : 'in einen Sprachkanal gehen und /web'} eingeben.`;
   }
   document.querySelectorAll('#segBot button').forEach((b) => b.addEventListener('click', () => { sel.bot = b.dataset.v; render(); }));
   document.querySelectorAll('#segOs button').forEach((b) => b.addEventListener('click', () => { sel.os = b.dataset.v; render(); }));
@@ -249,7 +296,6 @@
     setTimeout(() => { b.textContent = 'Kopieren'; }, 1500);
   }));
 
-  // a pasted /web or /aio link opens the matching panel
   $('pasteForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = $('pasteInput').value.trim();
@@ -259,15 +305,14 @@
     location.href = `${/\/AIO\b/i.test(v) ? 'AIO/' : 'Msik/'}#${m[1]}`;
   });
 
-  // accent colour, shared with the Msik dashboard (same storage key)
-  const ACC = ['orange', 'green', 'red'];
+  const ACC = ['titan', 'alpine', 'rose', 'starlight', 'bordeaux'];
   const gear = $('gear'), box = $('settings');
   const applyAccent = (a) => {
-    if (!ACC.includes(a)) a = 'orange';
+    if (!ACC.includes(a)) a = 'titan';
     document.body.dataset.accent = a;
     document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('active', b.dataset.accent === a));
   };
-  try { applyAccent(JSON.parse(localStorage.getItem('msik.accent'))); } catch { applyAccent('orange'); }
+  try { applyAccent(JSON.parse(localStorage.getItem('msik.accent'))); } catch { applyAccent('titan'); }
   document.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => {
     applyAccent(b.dataset.accent);
     try { localStorage.setItem('msik.accent', JSON.stringify(b.dataset.accent)); } catch {}

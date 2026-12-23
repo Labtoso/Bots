@@ -152,7 +152,6 @@ function renderBackends() {
   }));
   if (!backends.length) list.append(h('li.muted', 'Noch kein Backend.'));
 }
-/* a pasted /aio link (or only its #api=…&t=… part) connects right away */
 function useLink(text) {
   const m = String(text || '').match(/(api=[^\s&#]+&t=[^\s&#]+)/);
   if (!m) return false;
@@ -769,10 +768,10 @@ function renderGateNav() {
 }
 
 /* ---------- gear: accent colour ---------- */
-const ACCENTS = ['green', 'orange', 'red', 'sand'];
+const ACCENTS = ['alpine', 'titan', 'rose', 'starlight', 'bordeaux'];
 function applyAccent(a) {
-  if (!ACCENTS.includes(a)) a = 'green';
-  if (a === 'green') delete document.body.dataset.accent; else document.body.dataset.accent = a;
+  if (!ACCENTS.includes(a)) a = 'alpine';
+  if (a === 'alpine') delete document.body.dataset.accent; else document.body.dataset.accent = a;
   document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('active', b.dataset.accent === a));
 }
 function closeSettings() { $('settingsPop').hidden = true; $('gearBtn').setAttribute('aria-expanded', 'false'); }
@@ -786,7 +785,7 @@ $('gearBtn').onclick = (e) => {
 document.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => { store.set('accent', b.dataset.accent); applyAccent(b.dataset.accent); }));
 document.addEventListener('click', (e) => { if (!$('settingsPop').hidden && !e.target.closest('#settingsPop')) closeSettings(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSettings(); document.body.classList.remove('nav-open'); } });
-applyAccent(store.get('accent', 'green'));
+applyAccent(store.get('accent', 'alpine'));
 // language: English by default, German or any file in lang/ with one click
 if (window.i18n) {
   $('langs').replaceChildren(...window.i18n.list().map((l) => h('button', { type: 'button', class: l.code === window.i18n.lang ? 'on' : '', onclick: () => { if (l.code !== window.i18n.lang) window.i18n.set(l.code); } }, l.name)));
