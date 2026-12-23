@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Installs or updates all Labtoso bots (Msik music bot + AIO bot) on Linux (VPS or desktop).
-#
-#   curl -fsSL https://bot.labtoso.de/all/install.sh | sudo bash
-#
-# Each bot asks for its own bot token (two Discord applications). Run it again to update both,
-# everything set before is kept. Options are passed to both installers (e.g. --yes, --no-auto-update).
 set -uo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Please run as root (sudo)."; exit 1; }
 c_ok="\033[32m"; c_b="\033[1m"; c_err="\033[31m"; c_off="\033[0m"
