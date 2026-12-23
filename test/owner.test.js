@@ -89,3 +89,28 @@ test('pranks: only the owner account, nobody else (not even a hint)', async () =
   assert.equal((await call(owner, '/api/session')).data.user.prank, true);
   assert.equal((await call(owner, '/api/ctl/profile')).status, 200);
 });
+
+test('single features can be locked per person', async () => {
+  assert.equal((await call(other, '/api/ctl/action', 'POST', { action: 'locks', key: '42', locks: ['volume'] })).status, 404);
+  let r = await call(owner, '/api/ctl/action', 'POST', { action: 'locks', key: '42', name: 'Kevin', locks: ['volume', 'skip', 'nope'] });
+  assert.deepEqual(r.data.locks, ['volume', 'skip']);
+  assert.deepEqual((await call(other, '/api/session')).data.locks, ['volume', 'skip']);
+  assert.equal((await call(other, '/api/control', 'POST', { action: 'volume', value: 10 })).status, 403);
+  assert.equal((await call(other, '/api/control', 'POST', { action: 'jump', value: 'x' })).status, 403);
+  assert.equal((await call(other, '/api/control', 'POST', { action: 'filter', value: 'none' })).status, 200);
+  assert.equal((await call(owner, '/api/control', 'POST', { action: 'volume', value: 50 })).status, 200);
+  const { people } = (await call(owner, '/api/ctl/people')).data;
+  assert.ok(people.some((v) => v.key === '42' && v.locks.includes('volume')));
+  assert.equal((await call(owner, '/api/ctl/action', 'POST', { action: 'locks', key: OWNER, locks: ['volume'] })).status, 400);
+  r = await call(owner, '/api/ctl/action', 'POST', { action: 'locks', key: '42', locks: [] });
+  assert.deepEqual(r.data.locks, []);
+  assert.equal((await call(other, '/api/control', 'POST', { action: 'volume', value: 10 })).status, 200);
+});
+
+test('guests are locked by their name', async () => {
+  const guest = createToken({ userId: 'guest', guildId: 'test-guild', userName: '', guest: true, epoch: 0 });
+  await call(owner, '/api/ctl/action', 'POST', { action: 'locks', key: 'g:lisa', name: 'Lisa', locks: ['play'] });
+  const res = await fetch(`${API}/api/queue`, { method: 'POST', headers: { Authorization: `Bearer ${guest}`, 'X-Msik-Name': 'Lisa', 'Content-Type': 'application/json' }, body: JSON.stringify({ query: 'x' }) });
+  assert.equal(res.status, 403);
+  await call(owner, '/api/ctl/action', 'POST', { action: 'locks', key: 'g:lisa', locks: [] });
+});

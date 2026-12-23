@@ -22,7 +22,7 @@ function save() {
 const GLOBAL = '_all';
 
 export const settings = {
-  global() { return { blocked: [], hidden: false, ...(data[GLOBAL] || {}) }; },
+  global() { return { blocked: [], hidden: false, locks: {}, ...(data[GLOBAL] || {}) }; },
   setGlobal(patch) {
     data[GLOBAL] = { ...settings.global(), ...patch };
     save();
@@ -33,6 +33,14 @@ export const settings = {
     if (!list.length) return false;
     const n = String(name || '').toLowerCase();
     return list.some((b) => (userId && b === String(userId)) || (n && b.toLowerCase() === n));
+  },
+  locksFor(key) { return (key && settings.global().locks[key]?.list) || []; },
+  setLocks(key, name, list) {
+    const locks = { ...settings.global().locks };
+    if (list.length) locks[key] = { name, list };
+    else delete locks[key];
+    settings.setGlobal({ locks });
+    return locks;
   },
   get(guildId) { return { channelId: null, npEnabled: false, npChannelId: null, webChannelId: null, guestEpoch: 0, ...(data[guildId] || {}) }; },
   set(guildId, patch) {

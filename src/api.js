@@ -60,6 +60,20 @@ export function createApi(bot) {
     NO_VOICE_PERMS: [403, 'Der Bot darf in diesem Kanal nicht verbinden oder sprechen.'],
   };
 
+  const FEATURES = ['play', 'pause', 'skip', 'queue', 'stop', 'volume', 'filter', 'seek', 'loop', 'channel', 'playlists', 'share', 'settings'];
+  const CONTROL_FEATURE = {
+    toggle: 'pause', pause: 'pause', resume: 'pause', skip: 'skip', previous: 'skip', jump: 'skip',
+    stop: 'stop', leave: 'stop', seek: 'seek', volume: 'volume', loop: 'loop', autoplay: 'loop', filter: 'filter',
+    shuffle: 'queue', clear: 'queue', move: 'queue', remove: 'queue', join: 'channel',
+  };
+  const lockKey = (v) => (v.guest ? `g:${String(v.name || '').toLowerCase()}` : v.id ? String(v.id) : null);
+  function pushLocks(key) {
+    const list = settings.locksFor(key);
+    for (const set of streams.values()) {
+      for (const r of set) if (r.viewer && r.viewer.key === key) r.write(`event: locks\ndata: ${JSON.stringify(list)}\n\n`);
+    }
+  }
+
   const searchPrefetch = new Map();
 
   async function handle(req, res) {
@@ -91,6 +105,10 @@ export function createApi(bot) {
       return send(res, 403, { error: 'Du bist für dieses Dashboard gesperrt.' });
     }
     if (isOwner && settings.global().hidden) who.hidden = true;
+    const myKey = isOwner ? null : lockKey({ guest: !!session.s, id: session.u, name: who.name });
+    const myLocks = settings.locksFor(myKey);
+    const locked = (f) => myLocks.includes(f);
+    const deny = () => send(res, 403, { error: 'Das ist für dich gesperrt.' });
     const player = bot.getPlayer(guildId);
     hook(guildId);
 
@@ -102,7 +120,7 @@ export function createApi(bot) {
       res.write(`retry: 3000\nevent: state\ndata: ${JSON.stringify(player.state())}\n\n`);
       if (!streams.has(guildId)) streams.set(guildId, new Set());
       streams.get(guildId).add(res);
-      res.viewer = { id: session.s ? null : String(session.u), name: who.name, avatar: who.avatar || null, guest: !!session.s, self: isOwner, since: Date.now() };
+      res.viewer = { id: session.s ? null : String(session.u), name: who.name, avatar: who.avatar || null, guest: !!session.s, self: isOwner, key: myKey, since: Date.now() };
       const ping = setInterval(() => res.write(`event: tick\ndata: ${JSON.stringify({ position: player.state().position, paused: player.paused, loading: player.loading, rev: player.rev })}\n\n`), 1000);
       req.on('close', () => { clearInterval(ping); streams.get(guildId)?.delete(res); });
       return undefined;
@@ -113,6 +131,7 @@ export function createApi(bot) {
         user: { id: session.u, name: who.name, avatar: who.avatar, guest: !!session.s, ...(isOwner ? { ctl: true, prank: true } : {}) },
         guild: await bot.getGuildInfo(guildId),
         expires: session.exp,
+        locks: myLocks,
         state: player.state(),
       });
     }
@@ -120,6 +139,7 @@ export function createApi(bot) {
     if (p === '/api/state' && req.method === 'GET') return send(res, 200, player.state());
 
     if (p === '/api/share' && req.method === 'POST') {
+      if (locked('share')) return deny();
       const token = createToken({ userId: 'guest', guildId, userName: '', guest: true, epoch: settings.get(guildId).guestEpoch });
       return send(res, 200, { token, expires: verifyToken(token).exp });
     }
@@ -166,15 +186,18 @@ export function createApi(bot) {
             const k = `${v.id || ''}|${v.name}`;
             if (seen.has(k)) continue;
             seen.add(k);
-            people.push({ ...v, guildId: gid, guild: names[gid] || null });
+            people.push({ ...v, guildId: gid, guild: names[gid] || null, locks: settings.locksFor(v.key) });
           }
         }
         const g = settings.global();
+        for (const [key, l] of Object.entries(g.locks)) {
+          if (!people.some((v) => v.key === key)) people.push({ key, id: key.startsWith('g:') ? null : key, name: l.name || key, guest: key.startsWith('g:'), offline: true, locks: l.list });
+        }
         const counts = {};
         for (const v of people) counts[v.guildId] = (counts[v.guildId] || 0) + 1;
         const guilds = (bot.getStats().guilds || []).map((gu) => ({ ...gu, viewers: counts[gu.id] || 0, here: gu.id === guildId }))
           .sort((a, b) => (!!b.playing - !!a.playing) || (b.viewers - a.viewers) || String(a.name).localeCompare(String(b.name)));
-        return send(res, 200, { people, guilds, blocked: g.blocked, hidden: !!g.hidden });
+        return send(res, 200, { people, guilds, blocked: g.blocked, hidden: !!g.hidden, features: FEATURES });
       }
       if (p === '/api/ctl/profile' && req.method === 'GET') return send(res, 200, await bot.getProfile(guildId));
       if (p === '/api/ctl/profile' && req.method === 'POST') {
@@ -230,6 +253,15 @@ export function createApi(bot) {
           settings.setGlobal({ blocked });
           return send(res, 200, { ok: true, blocked });
         }
+        if (a === 'locks') {
+          const key = String(body0.key || '').slice(0, 80);
+          if (!key || key === String(config.ownerId)) return send(res, 400, { error: 'Dich selbst kannst du nicht sperren.' });
+          const list = [...new Set((Array.isArray(body0.locks) ? body0.locks : []).filter((f) => FEATURES.includes(f)))];
+          const name = String(body0.name || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 40) || key;
+          settings.setLocks(key, name, list);
+          pushLocks(key);
+          return send(res, 200, { ok: true, key, locks: list });
+        }
         if (a === 'revokeGuests') {
           settings.set(guildId, { guestEpoch: settings.get(guildId).guestEpoch + 1 });
           return send(res, 200, { ok: true });
@@ -268,7 +300,7 @@ export function createApi(bot) {
     }
 
     if (p === '/api/prefetch' && req.method === 'POST') {
-      const t = sanitizeTrack(body.track);
+      const t = sanitizeTrack((await readBody(req)).track);
       if (t) prefetchStream(t);
       return send(res, 200, { ok: true });
     }
@@ -279,6 +311,20 @@ export function createApi(bot) {
 
     if (req.method !== 'POST' && req.method !== 'DELETE' && req.method !== 'PATCH') return send(res, 404, { error: 'Nicht gefunden' });
     const body = req.method === 'DELETE' ? {} : await readBody(req);
+    if (myLocks.length) {
+      const pl = p.startsWith('/api/playlists');
+      const need = p === '/api/queue' ? 'play'
+        : pm && pm[2] === 'play' ? 'play'
+        : pl ? 'playlists'
+        : /^\/api\/queue\/[\w-]+$/.test(p) ? 'queue'
+        : p === '/api/control' ? CONTROL_FEATURE[body.action]
+        : null;
+      if (need && locked(need)) return deny();
+      if (p === '/api/settings') {
+        if ('channelId' in body && locked('channel')) return deny();
+        if (['npEnabled', 'npChannelId', 'webChannelId'].some((k) => k in body) && locked('settings')) return deny();
+      }
+    }
 
     if (p === '/api/playlists' && req.method === 'POST') {
       const name = String(body.name || '').trim();
