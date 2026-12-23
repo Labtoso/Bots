@@ -55,17 +55,26 @@ echo "  Msik music bot installer"
 echo
 
 # ---------- token ----------
-if [ -f "$DIR/.env" ] && grep -q '^DISCORD_TOKEN=.\+' "$DIR/.env"; then
-  [ -z "$TOKEN" ] && say "Existing installation found, keeping its settings."
+check_token() { # prints the bot name, or nothing when the token is wrong
+  curl -fsS --max-time 10 -H "Authorization: Bot $1" https://discord.com/api/v10/users/@me 2>/dev/null | sed -n 's/.*"username": *"\([^"]*\)".*/\1/p'
+}
+if [ -f "$DIR/.env" ] && grep -q '^DISCORD_TOKEN=.\+' "$DIR/.env" && [ -z "$TOKEN" ]; then
+  say "Existing installation found, keeping its settings."
 else
   if [ -z "$TOKEN" ]; then
     echo "You need a bot token:"
     echo "  1. Open https://discord.com/developers/applications and click New Application"
     echo "  2. Bot -> Reset Token -> copy it"
     echo
-    TOKEN="$(ask "Paste the bot token")"
   fi
-  [ -n "$TOKEN" ] || { echo "No token given."; exit 1; }
+  while :; do
+    [ -n "$TOKEN" ] || TOKEN="$(ask "Paste the bot token")"
+    TOKEN="${TOKEN//[[:space:]]/}"
+    [ -n "$TOKEN" ] || { echo "No token given."; exit 1; }
+    BOTNAME="$(check_token "$TOKEN" || true)"
+    if [ -n "$BOTNAME" ]; then say "Token OK: $BOTNAME"; break; fi
+    if [ "$ASK" = 1 ] && [ -r /dev/tty ]; then echo "This token does not work. Copy it again with \"Reset Token\"."; TOKEN=""; else echo "Warning: could not check the token, continuing."; break; fi
+  done
 fi
 
 if [ -z "$DOMAIN" ] && [ ! -f "$DIR/.env" ] && [ "$ASK" = 1 ]; then

@@ -3,58 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a0f">
 <title>Bots · LabtosoStudios</title>
 <link rel="icon" href="Msik/icon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; --line: #252a35; --panel: #161920; --muted: #8a92a5; --accent: #3b82f6; }
+  :root { color-scheme: dark; --bg: #090a0f; --line: rgba(255,255,255,.075); --panel: #12141b; --muted: #8d95a8; --text: #eef0f5; --accent: #3b82f6; --aio: #7c5cff; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: #0f1115; color: #e7e9ee; font: 15px/1.5 Inter, system-ui, sans-serif;
-    display: flex; flex-direction: column; align-items: center; padding: 48px 16px 32px; }
-  main { width: min(560px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  h1 { font-size: 22px; font-weight: 600; margin: 0; }
-  h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; padding: 0 16px 32px; }
+  main { width: min(980px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
   p { margin: 0 0 10px; color: #c9cdd8; }
-  a.bot { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; background: var(--panel);
-    border: 1px solid var(--line); color: inherit; text-decoration: none; transition: background .12s; }
-  a.bot:hover { background: #1c2029; }
-  a.bot svg { width: 44px; height: 44px; flex: none; }
-  a.bot b { display: block; font-weight: 600; }
-  a.bot span { color: var(--muted); font-size: 13px; }
-  .tabs { display: inline-flex; gap: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 3px; margin-bottom: 12px; }
-  .tabs button { border: 0; background: transparent; color: var(--muted); padding: 5px 14px; border-radius: 5px; font: inherit; font-size: 14px; }
-  .tabs button.on { background: #222733; color: #e7e9ee; }
-  .cmd { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 10px 14px; margin-bottom: 10px; }
-  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 13px; }
-  .btn { border: 1px solid var(--line); background: #1c2029; color: #e7e9ee; border-radius: 7px; padding: 5px 12px; font: inherit; font-size: 13px; flex: none; }
-  .btn:hover { background: #222733; }
-  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; text-decoration: none; display: inline-block; }
+  a { color: var(--accent); }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .muted { color: var(--muted); font-size: 13px; }
-  footer { margin-top: 32px; color: var(--muted); font-size: 12.5px; }
-  .legal-link { color: inherit; text-decoration: none; cursor: pointer; }
+
+  .hero { text-align: center; padding: 72px 0 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.04); font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .badge b { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 700; }
+  .hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; letter-spacing: -.035em; font-weight: 800; margin: 0 0 14px;
+    background: linear-gradient(180deg, #fff, #b9c0d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 17px; color: var(--muted); max-width: 600px; margin: 0 auto 26px; }
+  .hero .cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .bots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .bot { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 20px; color: inherit; text-decoration: none; }
+  .bot::before { content: ""; position: absolute; inset: auto -60px -80px auto; width: 240px; height: 240px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%); pointer-events: none; transition: transform .4s; }
+  .bot:hover::before { transform: scale(1.25); }
+  .bot header { display: flex; align-items: center; gap: 14px; }
+  .bot header svg { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 8px 20px color-mix(in srgb, var(--c) 55%, transparent)); }
+  .bot h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+  .bot header span { color: var(--muted); font-size: 13.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: #c9cdd8; }
+  .bot .go { margin-top: auto; display: flex; gap: 8px; }
+
+  .card { background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012)), var(--panel); border: 1px solid var(--line);
+    border-radius: 20px; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 12px 40px -18px rgba(0,0,0,.7); }
+  .wizard { padding: 26px; }
+  .wizard > h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.02em; }
+  .wizard > .muted { margin: 0 0 20px; font-size: 14px; }
+  .step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; background: var(--accent);
+    box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .step h3 { margin: 4px 0 10px; font-size: 15.5px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 16px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 500; transition: background .15s, color .15s; }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent) inset; }
+  .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .todo li { display: flex; gap: 10px; align-items: baseline; color: #c9cdd8; font-size: 14px; }
+  .todo li::before { content: "✓"; color: var(--accent); font-weight: 700; flex: none; }
+  .cmd { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 10px 14px; margin-bottom: 10px; }
+  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; color: #dfe3ee; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .btn { border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.045); color: var(--text); border-radius: 10px; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 500;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: background .15s, transform .15s, filter .15s; flex: none; }
+  .btn:hover { background: rgba(255,255,255,.085); }
+  .btn:active { transform: translateY(1px); }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent)); border-color: transparent; color: #fff;
+    box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--accent) 70%, transparent), 0 1px 0 rgba(255,255,255,.25) inset; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.aio { --accent: var(--aio); }
+  .paste { display: flex; gap: 8px; }
+  .paste input { flex: 1; min-width: 0; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.13); border-radius: 10px; padding: 9px 12px; color: var(--text); font: inherit; outline: none; }
+  .paste input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .err { color: #fca5a5; font-size: 13px; margin-top: 6px; }
+
+  .faq { padding: 8px 26px; }
+  details { border-top: 1px solid var(--line); padding: 14px 0; }
+  details:first-child { border-top: 0; }
+  summary { font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 18px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+
+  footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; }
+  .legal-link { color: inherit; text-decoration: none; }
+  .legal-link:hover { color: var(--text); text-decoration: underline; }
   .set-legal { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
-  .legal-link:hover { color: #e7e9ee; text-decoration: underline; }
   body[data-accent="green"] { --accent: #22c55e; }
   body[data-accent="purple"] { --accent: #8b5cf6; }
   .gear { position: fixed; top: 14px; left: 14px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; padding: 0;
-    border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; z-index: 5; }
-  .gear:hover, .gear[aria-expanded="true"] { color: #e7e9ee; background: #1c2029; }
+    border: 1px solid var(--line); background: rgba(18,20,27,.7); backdrop-filter: blur(10px); color: var(--muted); z-index: 5; }
+  .gear:hover, .gear[aria-expanded="true"] { color: var(--text); background: #1c2029; }
   .gear svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .settings { position: fixed; top: 60px; left: 14px; width: 220px; padding: 14px 16px; border-radius: 12px; background: var(--panel);
-    border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,.45); z-index: 5; }
+  .settings { position: fixed; top: 60px; left: 14px; width: 220px; padding: 14px 16px; border-radius: 14px; z-index: 5; }
   .settings .label { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
   .swatches { display: flex; gap: 12px; }
-  .sw { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--c); padding: 0; cursor: pointer; outline-offset: 3px; }
-  .sw.active { outline: 2px solid #e7e9ee; }
-  @media (max-width: 700px) { body { padding-top: 72px; } }
+  .sw { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--c); padding: 0; outline-offset: 3px; }
+  .sw.active { outline: 2px solid var(--text); }
+  @media (max-width: 600px) { .hero { padding-top: 70px; } .wizard, .faq { padding-left: 18px; padding-right: 18px; } .step { grid-template-columns: 1fr; gap: 6px; } }
   /* every clickable thing gets the hand cursor */
   button, a[href], select, summary, label:has(input[type=checkbox]), label:has(input[type=radio]), input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], .switch, [role=button], [onclick] { cursor: pointer; }
   button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
 </style>
+<link rel="stylesheet" href="v2.css">
 </head>
 <body data-accent="blue">
 <button class="gear" id="gear" title="Einstellungen" aria-label="Einstellungen" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
-<div class="settings" id="settings" hidden>
+<div class="settings card" id="settings" hidden>
   <span class="label">Akzentfarbe</span>
   <div class="swatches">
     <button class="sw" data-accent="blue" style="--c:#3b82f6" title="Blau" aria-label="Blau"></button>
@@ -63,96 +115,154 @@
   </div>
   <div class="set-legal"><a class="legal-link" href="https://labtoso.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a></div>
 </div>
+
 <main>
-  <h1>Bots</h1>
-  <a class="bot" href="Msik/">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" style="fill:var(--accent)"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" fill="#fff"/></svg>
-    <div><b>Msik</b><span>Musik-Dashboard</span></div>
-  </a>
-  <a class="bot" href="AIO/">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#7c5cff"/><path d="M20 18h10v10H20zM34 18h10v10H34zM20 36h10v10H20z" fill="#fff"/><path d="M34 36h10v10H34z" fill="#fff" opacity=".55"/></svg>
-    <div><b>AIO</b><span>All-in-One-Bot: Moderation, Minecraft-Status, Embeds, Level, Tickets …</span></div>
-  </a>
-
-  <section>
-    <h2>Msik installieren</h2>
-    <p>Hol dir zuerst im <a href="https://discord.com/developers/applications" style="color:var(--accent)">Discord Developer Portal</a> einen Bot-Token (New Application → Bot → Reset Token). Der Installer fragt danach, richtet alles ein, öffnet den Einladungslink und startet den Bot. Jeden Schritt genau erklärt findest du in der <a href="Msik/#guide" style="color:var(--accent)">Anleitung</a>.</p>
-    <div class="tabs" role="tablist">
-      <button class="on" data-os="win">Windows</button><button data-os="linux">Linux / VPS</button><button data-os="proxmox">Proxmox</button>
-    </div>
-    <div data-pane="win">
-      <p><a class="btn primary" href="Install.bat" download>Install.bat herunterladen</a></p>
-      <p class="muted">Oder in PowerShell einfügen:</p>
-      <div class="cmd"><code>irm https://bot.labtoso.de/install.ps1 | iex</code><button class="btn" data-copy>Kopieren</button></div>
-      <p class="muted">Keine extra Rechte nötig, Node.js ist dabei. Startet automatisch mit Windows.</p>
-    </div>
-    <div data-pane="linux" hidden>
-      <div class="cmd"><code>curl -fsSL https://bot.labtoso.de/install.sh | sudo bash</code><button class="btn" data-copy>Kopieren</button></div>
-      <p class="muted">Debian, Ubuntu oder Fedora. Mit eigener Domain gibt es HTTPS über Caddy, sonst einen Cloudflare-Tunnel. Läuft als Dienst <code>msik</code> und aktualisiert sich alle 15 Minuten selbst, ohne laufende Musik zu unterbrechen.</p>
-    </div>
-    <div data-pane="proxmox" hidden>
-      <div class="cmd"><code>bash -c "$(curl -fsSL https://bot.labtoso.de/proxmox.sh)"</code><button class="btn" data-copy>Kopieren</button></div>
-      <p class="muted">In der Shell deines Proxmox-Hosts (Node → Shell) einfügen. Legt einen Debian-LXC-Container an und installiert Msik darin. „Standard“ nimmt sinnvolle Werte (2 CPU, 1 GB RAM, 6 GB, DHCP), „Erweitert“ lässt dich ID, Ressourcen, Netzwerk und Domain einstellen. Nach dem Bot-Token fragt es nach Spotify Client ID und Client Secret, beides kannst du mit Enter überspringen. Die Backend-Adresse zum Kopieren steht am Ende und in Proxmox beim Container unter Übersicht → Notizen (aktualisiert sich selbst). Nochmal ausführen aktualisiert den Container.</p>
-    </div>
-    <p class="muted">Unter Windows zum Updaten den Installer nochmal ausführen. Danach in Discord in einen Sprachkanal gehen und <code>/web</code> eingeben.</p>
+  <section class="hero">
+    <span class="badge"><b>V2</b> Neues Design, leichter einrichten</span>
+    <h1>Deine Discord-Bots.<br>Ein Klick zum Panel.</h1>
+    <p>Msik spielt Musik, AIO kümmert sich um den Rest. In ein paar Minuten eingerichtet, gesteuert im Browser.</p>
+    <div class="cta"><a class="btn primary" href="#setup">Jetzt einrichten</a><a class="btn" href="#connect">Ich hab schon einen Bot</a></div>
   </section>
 
-  <section>
-    <h2>AIO installieren</h2>
-    <p>Bot-Token im <a href="https://discord.com/developers/applications" style="color:var(--accent)">Developer Portal</a> holen und dort unter Bot <b>Server Members Intent</b> und <b>Message Content Intent</b> einschalten. Danach auf deinem Server <code>/aio</code> eingeben. Alles genau erklärt in der <a href="AIO/#anleitung" style="color:var(--accent)">Anleitung</a>.</p>
-    <div class="tabs" role="tablist" data-group="aio">
-      <button class="on" data-os="win">Windows</button><button data-os="linux">Linux / VPS</button><button data-os="proxmox">Proxmox</button>
-    </div>
-    <div data-pane="win" data-group="aio">
-      <p><a class="btn primary" href="AIO/Install.bat" download="AIO-Install.bat">Install.bat herunterladen</a></p>
-      <div class="cmd"><code>irm https://bot.labtoso.de/AIO/install.ps1 | iex</code><button class="btn" data-copy>Kopieren</button></div>
-    </div>
-    <div data-pane="linux" data-group="aio" hidden>
-      <div class="cmd"><code>curl -fsSL https://bot.labtoso.de/AIO/install.sh | sudo bash</code><button class="btn" data-copy>Kopieren</button></div>
-    </div>
-    <div data-pane="proxmox" data-group="aio" hidden>
-      <div class="cmd"><code>bash -c "$(curl -fsSL https://bot.labtoso.de/AIO/proxmox.sh)"</code><button class="btn" data-copy>Kopieren</button></div>
-      <p class="muted">In der Shell der Proxmox-Node einfügen. Läuft Msik schon, kommt AIO in denselben Container (heißt dann „Bots“), sonst eigener Container (2 Kerne, 512 MB). Alle Links stehen am Ende in der Shell und in den Notizen des Containers.</p>
-    </div>
-    <p class="muted">Nochmal ausführen = Update, Einstellungen bleiben. Aktualisiert sich außerdem alle 15 Minuten selbst.</p>
+  <section class="bots">
+    <a class="bot card" href="Msik/" style="--c:var(--accent)">
+      <header>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" style="fill:var(--accent)"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" fill="#fff"/></svg>
+        <div><h2>Msik</h2><span>Musik-Bot mit Live-Dashboard</span></div>
+      </header>
+      <div class="chips"><span>YouTube &amp; Spotify</span><span>Live-Suche</span><span>Playlists</span><span>Effekte</span><span>Mehrere Server</span></div>
+      <div class="go"><span class="btn primary sm">Dashboard öffnen</span></div>
+    </a>
+    <a class="bot card" href="AIO/" style="--c:var(--aio)">
+      <header>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#7c5cff"/><path d="M20 18h10v10H20zM34 18h10v10H34zM20 36h10v10H20z" fill="#fff"/><path d="M34 36h10v10H34z" fill="#fff" opacity=".55"/></svg>
+        <div><h2>AIO</h2><span>All-in-One-Bot für deinen Server</span></div>
+      </header>
+      <div class="chips"><span>Moderation</span><span>Willkommen</span><span>Level</span><span>Tickets</span><span>Minecraft</span><span>Embeds</span></div>
+      <div class="go"><span class="btn primary sm aio">Panel öffnen</span></div>
+    </a>
   </section>
 
-  <section>
-    <h2>Alle Bots auf einmal</h2>
-    <p>Installiert Msik und AIO nacheinander (jeder Bot fragt nach seinem eigenen Token, also zwei Applications im Developer Portal). Nochmal ausführen aktualisiert beide.</p>
-    <div class="tabs" role="tablist" data-group="all">
-      <button class="on" data-os="win">Windows</button><button data-os="linux">Linux / VPS</button><button data-os="proxmox">Proxmox</button>
+  <section class="card wizard" id="setup">
+    <h2>Einrichten in 4 Schritten</h2>
+    <p class="muted">Wähl aus, was du willst. Der Befehl unten passt sich an.</p>
+
+    <div class="step">
+      <span class="n">1</span>
+      <div>
+        <h3>Welcher Bot?</h3>
+        <div class="seg" id="segBot"><button data-v="msik" class="on">Msik (Musik)</button><button data-v="aio">AIO</button><button data-v="all">Beide</button></div>
+      </div>
     </div>
-    <div data-pane="win" data-group="all">
-      <p><a class="btn primary" href="all/Install.bat" download="Bots-Install.bat">Install.bat herunterladen</a></p>
-      <div class="cmd"><code>irm https://bot.labtoso.de/all/install.ps1 | iex</code><button class="btn" data-copy>Kopieren</button></div>
+
+    <div class="step">
+      <span class="n">2</span>
+      <div>
+        <h3>Wo soll er laufen?</h3>
+        <div class="seg" id="segOs"><button data-v="win" class="on">Windows-PC</button><button data-v="linux">Linux / VPS</button><button data-v="proxmox">Proxmox</button></div>
+        <p class="muted" id="osHint" style="margin-top:10px"></p>
+      </div>
     </div>
-    <div data-pane="linux" data-group="all" hidden>
-      <div class="cmd"><code>curl -fsSL https://bot.labtoso.de/all/install.sh | sudo bash</code><button class="btn" data-copy>Kopieren</button></div>
+
+    <div class="step">
+      <span class="n">3</span>
+      <div>
+        <h3>Bot-Token holen</h3>
+        <ul class="todo" id="tokenTodo"></ul>
+        <div class="row" style="margin-top:12px"><a class="btn sm" href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Developer Portal öffnen</a></div>
+      </div>
     </div>
-    <div data-pane="proxmox" data-group="all" hidden>
-      <div class="cmd"><code>bash -c "$(curl -fsSL https://bot.labtoso.de/all/proxmox.sh)"</code><button class="btn" data-copy>Kopieren</button></div>
-      <p class="muted">Beide Bots in einem Container „Bots“. Beim nächsten Mal werden beide ohne Rückfragen aktualisiert.</p>
+
+    <div class="step">
+      <span class="n">4</span>
+      <div>
+        <h3>Installieren</h3>
+        <div class="row" id="dlRow"><a class="btn primary" id="dlBtn" download>Install.bat herunterladen</a><span class="muted">Doppelklick, Token einfügen, fertig.</span></div>
+        <p class="muted" id="cmdLabel">Oder in PowerShell einfügen:</p>
+        <div class="cmd"><code id="cmd"></code><button class="btn sm" data-copy>Kopieren</button></div>
+        <p class="muted" id="afterHint"></p>
+      </div>
     </div>
+  </section>
+
+  <section class="card wizard" id="connect">
+    <h2>Verbinden</h2>
+    <p class="muted">Der Bot läuft? Dann schreib auf deinem Server <code>/web</code> (Msik) oder <code>/aio</code> (AIO) und klick auf den Link. Du kannst ihn auch hier einfügen, er öffnet dann das richtige Panel.</p>
+    <form class="paste" id="pasteForm" autocomplete="off">
+      <input id="pasteInput" placeholder="/web- oder /aio-Link einfügen" aria-label="Panel-Link">
+      <button class="btn primary">Verbinden</button>
+    </form>
+    <div class="err" id="pasteErr" hidden>Das ist kein Panel-Link. Er sieht so aus: bot.labtoso.de/Msik/#api=…&amp;t=…</div>
+  </section>
+
+  <section class="card faq">
+    <details><summary>Updates?</summary><p>Linux und Proxmox aktualisieren sich alle 15 Minuten selbst, ohne laufende Musik zu unterbrechen. Unter Windows den Installer einfach nochmal starten. Einstellungen und Token bleiben immer erhalten.</p></details>
+    <details><summary>Linux: HTTPS und Domain</summary><p>Debian, Ubuntu oder Fedora. Mit eigener Domain richtet der Installer HTTPS über Caddy ein, sonst gibt es einen Cloudflare-Tunnel. Die Bots laufen als Dienste <code>msik</code> und <code>aio</code>.</p></details>
+    <details><summary>Proxmox: was passiert genau?</summary><p>In der Shell der Proxmox-Node einfügen. Es legt einen Debian-LXC-Container an (Standard: 2 Kerne, 1 GB RAM, 6 GB, DHCP), „Erweitert“ lässt dich alles einstellen. AIO kommt in denselben Container wie Msik, der heißt dann „Bots“. Backend-Adressen und Einladungslinks stehen am Ende in der Shell und beim Container unter Übersicht → Notizen. Nochmal ausführen aktualisiert ohne Rückfragen.</p></details>
+    <details><summary>Warum zwei Tokens bei „Beide“?</summary><p>Jeder Bot ist eine eigene Application im Developer Portal. So haben beide eigene Namen, Bilder und Rechte. Der Installer fragt nacheinander und prüft jeden Token sofort.</p></details>
+    <details><summary>Ausführliche Anleitungen</summary><p><a href="Msik/#guide">Msik Schritt für Schritt</a> · <a href="AIO/#anleitung">AIO Schritt für Schritt</a></p></details>
   </section>
 </main>
 <footer>© LabtosoStudios · <a class="legal-link" href="https://labtoso.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a></footer>
 <script>
-  const isLinux = /Linux|X11/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
-  const show = (os, group) => {
-    const sel = (a) => (group ? `${a}[data-group="${group}"]` : `${a}:not([data-group])`);
-    document.querySelectorAll(`.tabs${group ? `[data-group="${group}"]` : ':not([data-group])'} [data-os]`).forEach((b) => b.classList.toggle('on', b.dataset.os === os));
-    document.querySelectorAll(sel('[data-pane]')).forEach((p) => { p.hidden = p.dataset.pane !== os; });
-  };
-  document.querySelectorAll('[data-os]').forEach((b) => b.addEventListener('click', () => show(b.dataset.os, b.closest('.tabs').dataset.group)));
-  if (isLinux) { show('linux'); show('linux', 'aio'); show('linux', 'all'); }
+  const BASE = 'https://bot.labtoso.de';
+  const PATH = { msik: '', aio: '/AIO', all: '/all' };
+  const BAT = { msik: ['Install.bat', 'Msik-Install.bat'], aio: ['AIO/Install.bat', 'AIO-Install.bat'], all: ['all/Install.bat', 'Bots-Install.bat'] };
+  const ua = navigator.userAgent;
+  const sel = { bot: 'msik', os: /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'win' };
+  const $ = (id) => document.getElementById(id);
+
+  function render() {
+    document.querySelectorAll('#segBot button').forEach((b) => b.classList.toggle('on', b.dataset.v === sel.bot));
+    document.querySelectorAll('#segOs button').forEach((b) => b.classList.toggle('on', b.dataset.v === sel.os));
+    const p = PATH[sel.bot];
+    $('cmd').textContent = {
+      win: `irm ${BASE}${p}/install.ps1 | iex`,
+      linux: `curl -fsSL ${BASE}${p}/install.sh | sudo bash`,
+      proxmox: `bash -c "$(curl -fsSL ${BASE}${p}/proxmox.sh)"`,
+    }[sel.os];
+    $('dlRow').hidden = sel.os !== 'win';
+    $('dlBtn').href = BAT[sel.bot][0];
+    $('dlBtn').setAttribute('download', BAT[sel.bot][1]);
+    $('cmdLabel').textContent = { win: 'Oder in PowerShell einfügen (keine Admin-Rechte nötig):', linux: 'Im Terminal einfügen:', proxmox: 'In der Shell der Proxmox-Node einfügen (Node → Shell):' }[sel.os];
+    $('osHint').textContent = {
+      win: 'Läuft auf deinem PC, startet mit Windows. Node.js ist dabei.',
+      linux: 'Läuft rund um die Uhr als Dienst und aktualisiert sich selbst.',
+      proxmox: 'Eigener kleiner Container, rund um die Uhr an, aktualisiert sich selbst.',
+    }[sel.os];
+    const aio = sel.bot !== 'msik';
+    const todo = [
+      'Im Developer Portal auf „New Application“ klicken und einen Namen geben',
+      'Links auf „Bot“ → „Reset Token“ → Token kopieren',
+    ];
+    if (aio) todo.push('Auf derselben Seite „Server Members Intent“ und „Message Content Intent“ einschalten (für AIO)');
+    if (sel.bot === 'all') todo.push('Das Ganze zweimal: eine Application für Msik, eine für AIO');
+    todo.push('Den Token fragt der Installer gleich ab und prüft ihn sofort');
+    $('tokenTodo').replaceChildren(...todo.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+    $('afterHint').textContent = `Danach öffnet sich der Einladungslink für deinen Server. Dann ${sel.bot === 'aio' ? '/aio' : sel.bot === 'all' ? '/web bzw. /aio' : 'in einen Sprachkanal gehen und /web'} eingeben, fertig.`;
+  }
+  document.querySelectorAll('#segBot button').forEach((b) => b.addEventListener('click', () => { sel.bot = b.dataset.v; render(); }));
+  document.querySelectorAll('#segOs button').forEach((b) => b.addEventListener('click', () => { sel.os = b.dataset.v; render(); }));
+  render();
+
   document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = 'Kopiert'; } catch {}
+    try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = 'Kopiert ✓'; } catch {}
     setTimeout(() => { b.textContent = 'Kopieren'; }, 1500);
   }));
+
+  // a pasted /web or /aio link opens the matching panel
+  $('pasteForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('pasteInput').value.trim();
+    const m = v.match(/(api=[^\s&#]+&t=[^\s&#]+)/);
+    $('pasteErr').hidden = !!m;
+    if (!m) return;
+    location.href = `${/\/AIO\b/i.test(v) ? 'AIO/' : 'Msik/'}#${m[1]}`;
+  });
+
   // accent colour, shared with the Msik dashboard (same storage key)
   const ACC = ['blue', 'green', 'purple'];
-  const gear = document.getElementById('gear'), box = document.getElementById('settings');
+  const gear = $('gear'), box = $('settings');
   const applyAccent = (a) => {
     if (!ACC.includes(a)) a = 'blue';
     document.body.dataset.accent = a;

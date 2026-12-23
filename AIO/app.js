@@ -152,7 +152,20 @@ function renderBackends() {
   }));
   if (!backends.length) list.append(h('li.muted', 'Noch kein Backend.'));
 }
+/* a pasted /aio link (or only its #api=…&t=… part) connects right away */
+function useLink(text) {
+  const m = String(text || '').match(/(api=[^\s&#]+&t=[^\s&#]+)/);
+  if (!m) return false;
+  location.hash = m[1];
+  return true;
+}
+$('pasteForm').onsubmit = (e) => {
+  e.preventDefault();
+  if (useLink($('pasteInput').value)) $('pasteInput').value = '';
+  else toast('Das ist kein /aio-Link', true);
+};
 $('backendAdd').onclick = () => {
+  if (useLink($('backendInput').value)) { $('backendInput').value = ''; return; }
   const v = norm($('backendInput').value);
   if (!/^https?:\/\/\S+$/.test(v)) return toast('Ungültige Adresse (https://…)', true);
   upsertBackend(v);
@@ -196,7 +209,7 @@ function showGate(kind) {
   $('server').hidden = true;
   $('userAvatar').hidden = true;
   const texts = {
-    none: ['Kein Panel-Link', 'Schreib /aio auf deinem Discord-Server. Der Link öffnet das Panel und verbindet das Backend automatisch.'],
+    none: ['Panel verbinden', 'In zwei Schritten verbunden:'],
     expired: ['Link abgelaufen', 'Hol dir mit /aio auf deinem Server einen neuen Link.'],
     revoked: ['Link zurückgezogen', 'Hol dir mit /aio auf deinem Server einen neuen Link.'],
     invalid: ['Link passt nicht', 'Der Link gehört zu einem anderen Backend oder der Bot wurde neu eingerichtet. Hol dir mit /aio einen neuen Link.'],
@@ -205,6 +218,7 @@ function showGate(kind) {
     offline: ['Backend nicht erreichbar', 'Läuft der Bot? Nach einem Neustart ändert sich bei einem Cloudflare-Tunnel die Adresse, dann einfach /aio nochmal eingeben.'],
     switch: ['Backend wählen', 'Klick auf ein Backend, um es zu benutzen, oder füge eins hinzu.'],
   }[kind] || ['', ''];
+  $('gateSteps').hidden = $('pasteForm').hidden = !['none', 'expired', 'revoked', 'invalid', 'offline', 'switch'].includes(kind);
   $('gateTitle').textContent = texts[0];
   $('gateText').textContent = texts[1];
   renderBackends();

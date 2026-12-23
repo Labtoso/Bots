@@ -11,8 +11,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../v2.css">
 </head>
 <body data-accent="blue">
+<div class="ambient" id="ambient" aria-hidden="true"></div>
 <header class="top">
   <button class="icon-btn menu-btn" id="menuBtn" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <button class="icon-btn" id="openSettings" data-i18n-title="settings"></button>
@@ -81,11 +83,6 @@
       <button class="btn ghost sm" id="btnStop" data-i18n="stop"></button>
       <button class="btn ghost sm" id="btnLeave" data-i18n="leave"></button>
     </div>
-    <div class="activity-box">
-      <div class="activity-head"><span data-i18n="activity"></span></div>
-      <ul class="list activity" id="activityList"></ul>
-      <p class="muted small" id="activityEmpty" data-i18n="activityEmpty"></p>
-    </div>
   </section>
 
   <section class="panel side">
@@ -140,6 +137,13 @@
       </div>
     </div>
   </section>
+  <aside class="panel rail" id="rail">
+    <div class="activity-box">
+      <div class="activity-head"><span data-i18n="activity"></span></div>
+      <ul class="list activity" id="activityList"></ul>
+      <p class="muted small" id="activityEmpty" data-i18n="activityEmpty"></p>
+    </div>
+  </aside>
 </main>
 <section class="mview" id="viewBot" hidden></section>
 <section class="mview" id="viewPrank" hidden></section>
@@ -150,10 +154,19 @@
   <svg class="logo" viewBox="0 0 64 64" width="80" height="80" aria-hidden="true"><rect width="64" height="64" rx="16"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z"/></svg>
   <h2 id="gateTitle"></h2>
   <p class="muted" id="gateText"></p>
+  <ol class="connect-steps" id="gateSteps">
+    <li><span data-i18n="cStep1"></span></li>
+    <li><span data-i18n="cStep2"></span></li>
+    <li><span data-i18n="cStep3"></span></li>
+  </ol>
+  <form class="connect-paste" id="pasteForm" autocomplete="off">
+    <input id="pasteInput" data-i18n-ph="pastePh" aria-label="Link">
+    <button class="btn primary" data-i18n="pasteGo"></button>
+  </form>
   <div class="gate-actions">
     <button class="btn" id="gateRetry" hidden></button>
     <button class="btn ghost" id="gateBackend" data-i18n="chooseBackend"></button>
-    <button class="btn primary" id="gateHelp" data-i18n="tutorial"></button>
+    <button class="btn" id="gateHelp" data-i18n="tutorial"></button>
   </div>
   <p class="muted small gate-legal"><a class="legal-link" href="https://labtoso.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a></p>
 </section>
@@ -188,7 +201,7 @@
     <span class="label" data-i18n="backend"></span>
     <ul class="backends" id="backendList"></ul>
     <form class="add-backend" id="addBackend" autocomplete="off">
-      <input id="backendInput" type="url" placeholder="https://api.example.com" required>
+      <input id="backendInput" type="text" data-i18n-ph="backendPh" required>
       <button class="btn sm" type="submit" data-i18n="addBackend"></button>
     </form>
   </div>

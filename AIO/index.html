@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../v2.css">
 </head>
 <body>
 <header class="top">
@@ -48,10 +49,18 @@
   <img src="icon.svg" width="64" height="64" alt="">
   <h2 id="gateTitle">Kein Panel-Link</h2>
   <p class="muted" id="gateText">Schreib <code>/aio</code> auf deinem Discord-Server. Der Link öffnet das Panel und verbindet das Backend automatisch.</p>
+  <ol class="connect-steps" id="gateSteps">
+    <li><span>Schreib /aio auf deinem Discord-Server.</span></li>
+    <li><span>Klick auf den Link, fertig. Oder füg ihn hier ein:</span></li>
+  </ol>
+  <form class="connect-paste" id="pasteForm" autocomplete="off">
+    <input id="pasteInput" placeholder="/aio-Link hier einfügen" aria-label="Link">
+    <button class="btn primary">Verbinden</button>
+  </form>
   <div class="card">
     <h3 style="margin:0 0 8px;font-size:15px">Backends</h3>
     <ul class="bk-list" id="backendList"></ul>
-    <div class="row"><input type="url" id="backendInput" placeholder="https://… (Backend-Adresse)" style="flex:1"><button class="btn" id="backendAdd">Hinzufügen</button></div>
+    <div class="row"><input type="text" id="backendInput" placeholder="https://… (Backend-Adresse oder /aio-Link)" style="flex:1"><button class="btn" id="backendAdd">Hinzufügen</button></div>
     <p class="hint">Die Adresse steht nach der Installation in der Konsole bzw. in Proxmox in den Notizen des Containers.</p>
   </div>
   <p style="margin-top:18px"><a href="#anleitung" id="gateGuide">Anleitung &amp; Installation</a></p>

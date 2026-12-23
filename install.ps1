@@ -35,27 +35,29 @@ Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyC
 
 # ---------- token ----------
 $haveToken = (Test-Path $envFile) -and (Select-String -Path $envFile -Pattern '^DISCORD_TOKEN=.+' -Quiet)
-if (-not $Token -and -not $haveToken) {
-  Write-Host 'You need a bot token:'
-  Write-Host '  1. In the page that opens, click "New Application" and give it a name'
-  Write-Host '  2. Left menu "Bot" -> "Reset Token" -> copy it'
-  Write-Host ''
-  Start-Process 'https://discord.com/developers/applications'
-  $Token = (Read-Host 'Paste the bot token here').Trim()
-  if (-not $Token) { Fail 'No token given.' }
-}
-
 $appId = $null
 $botName = $null
-if ($Token -and -not $SkipTokenCheck) {
+while ($true) {
+  if (-not $Token -and -not $haveToken) {
+    Write-Host 'You need a bot token:'
+    Write-Host '  1. In the page that opens, click "New Application" and give it a name'
+    Write-Host '  2. Left menu "Bot" -> "Reset Token" -> copy it'
+    Write-Host ''
+    Start-Process 'https://discord.com/developers/applications'
+    $Token = (Read-Host 'Paste the bot token here').Trim()
+    if (-not $Token) { Fail 'No token given.' }
+  }
+  if (-not $Token -or $SkipTokenCheck) { break }
   try {
     $me = Invoke-RestMethod -Uri 'https://discord.com/api/v10/users/@me' -Headers @{ Authorization = "Bot $Token" }
     $appId = $me.id
     $botName = $me.username
     Say "Token OK: $botName"
+    break
   } catch {
-    if ($_.Exception.Response.StatusCode.value__ -eq 401) { Fail 'This token is not valid. Copy it again with "Reset Token".' }
+    if ($_.Exception.Response.StatusCode.value__ -eq 401) { Write-Host 'This token does not work. Copy it again with "Reset Token".' -ForegroundColor Yellow; $Token = $null; continue }
     Write-Host 'Could not check the token right now, continuing.' -ForegroundColor Yellow
+    break
   }
 }
 

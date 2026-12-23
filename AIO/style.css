@@ -288,3 +288,26 @@ textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, mono
 .legal-link:hover { color: var(--text); text-decoration: underline; }
 .pop-legal { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
 nav.side .nav-legal { display: block; margin: 14px 10px 4px; }
+
+/* ===================== V2 ===================== */
+main.page { max-width: 1560px; padding-top: 28px; }
+.page-head h1 { font-size: 26px; letter-spacing: -.02em; font-weight: 700; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.stat { border-radius: 16px; padding: 18px 20px; position: relative; overflow: hidden; }
+.stat::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%); pointer-events: none; }
+.stat b { font-size: 30px; letter-spacing: -.02em; }
+.modgrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.mod { border-radius: 14px; padding: 14px; background: rgba(255, 255, 255, .03); border-color: var(--line);
+  transition: transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease); }
+.mod:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: rgba(255, 255, 255, .05);
+  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--accent) 60%, transparent); }
+.mod .ico { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 10%, transparent)); }
+.list-item { border-radius: 12px; background: rgba(255, 255, 255, .03); }
+.empty { border-radius: 12px; }
+input[type=text], input[type=number], input[type=url], input[type=time], input[type=datetime-local], input[type=search], select, textarea { background: rgba(0, 0, 0, .25); border-color: var(--line-strong); }
+.savebar { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 999px !important; }
+.gate .card { text-align: left; }
+@media (min-width: 1400px) {
+  .composer { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}

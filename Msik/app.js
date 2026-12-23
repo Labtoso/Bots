@@ -40,7 +40,9 @@ const T = {
     nothing: 'Nichts läuft', nothingSub: 'Such oben nach einem Titel', notConnected: 'Nicht im Sprachkanal',
     language: 'Sprache', accent: 'Akzentfarbe', session: 'Sitzung', logout: 'Abmelden', validUntil: 'Gültig bis {t}',
     requestedBy: 'von {n}', added: '„{t}“ hinzugefügt', addedMany: '{n} Titel hinzugefügt', noResults: 'Keine Treffer',
-    gateNoLink: 'Kein Zugang', gateNoLinkText: 'Schreib /web in Discord und öffne den Link.',
+    gateNoLink: 'Dashboard verbinden', gateNoLinkText: 'In drei Schritten verbunden:',
+    cStep1: 'Geh in Discord in einen Sprachkanal.', cStep2: 'Schreib /web in einen Textkanal.', cStep3: 'Klick auf den Link – fertig. Oder füg ihn hier ein:',
+    pastePh: '/web-Link hier einfügen', backendPh: 'https://… oder /web-Link', pasteGo: 'Verbinden', pasteBad: 'Das ist kein /web-Link',
     gateOffline: 'Bot nicht erreichbar', gateOfflineText: 'Der Bot ist offline oder wurde neu gestartet. Hol dir mit /web einen neuen Link.',
     gateExpired: 'Sitzung abgelaufen', retry: 'Erneut versuchen', reconnecting: 'Verbindung wird wiederhergestellt',
     autoplayTag: 'Autoplay', lenTotal: '{n} Titel · {d}',
@@ -89,7 +91,9 @@ const T = {
     results: 'Results', addAll: 'Add all ({n})', nothing: 'Nothing playing', nothingSub: 'Search for a track above',
     notConnected: 'Not in a voice channel', language: 'Language', accent: 'Accent colour', session: 'Session',
     logout: 'Sign out', validUntil: 'Valid until {t}', requestedBy: 'by {n}', added: 'Added "{t}"', addedMany: 'Added {n} tracks',
-    noResults: 'No results', gateNoLink: 'No access', gateNoLinkText: 'Type /web in Discord and open the link.',
+    noResults: 'No results', gateNoLink: 'Connect the dashboard', gateNoLinkText: 'Connected in three steps:',
+    cStep1: 'Join a voice channel in Discord.', cStep2: 'Type /web in a text channel.', cStep3: 'Click the link, done. Or paste it here:',
+    pastePh: 'Paste your /web link', backendPh: 'https://… or /web link', pasteGo: 'Connect', pasteBad: 'That is not a /web link',
     gateOffline: 'Bot unreachable', gateOfflineText: 'The bot is offline or was restarted. Get a new link with /web.',
     gateExpired: 'Session expired', retry: 'Try again', reconnecting: 'Reconnecting',
     autoplayTag: 'Autoplay', lenTotal: '{n} tracks · {d}',
@@ -412,10 +416,13 @@ function render(s, local = false) {
       cover.dataset.src = c.thumbnail;
       cover.src = c.thumbnail;
       cover.classList.toggle('yt43', isYt43(c.thumbnail));
+      $('ambient').style.backgroundImage = `url("${c.thumbnail.replace(/"/g, '%22')}")`;
+      $('ambient').classList.add('on');
     }
     cover.hidden = false; $('coverPh').hidden = true;
   } else {
     cover.hidden = true; $('coverPh').hidden = false; cover.dataset.src = '';
+    $('ambient').classList.remove('on');
   }
   $('title').textContent = c ? c.title : t('nothing');
   $('artist').textContent = c ? (c.artist || '') : t('nothingSub');
@@ -818,9 +825,11 @@ function showGate(kind) {
   $('server').hidden = true;
   $('userAvatar').hidden = true;
   $('gate').hidden = false;
-  $('gateTitle').textContent = t({ none: 'gateNoLink', offline: 'gateOffline', expired: 'gateExpired', nobackend: 'gateNoBackend' }[kind]);
+  $('gateTitle').textContent = t({ none: 'gateNoLink', offline: 'gateOffline', expired: 'gateExpired', nobackend: 'gateNoLink' }[kind]);
   $('gateText').textContent = t(kind === 'offline' ? 'gateOfflineText' : 'gateNoLinkText');
   $('gateRetry').hidden = kind !== 'offline';
+  $('gateSteps').hidden = kind === 'offline';
+  $('ambient').classList.remove('on');
   $('gateRetry').textContent = t('retry');
   setConn(false);
 }
@@ -1411,9 +1420,22 @@ $('logout').onclick = () => {
   if (b) { delete b.token; saveBackends(); }
   session = null; openDrawer(false); renderBackends(); showGate('none');
 };
+/* paste a /web link (or just the part after #) into the gate to connect */
+function useLink(text) {
+  const m = String(text || '').match(/[#&?]?(api=[^\s&#]+&t=[^\s&#]+)/);
+  if (!m) return false;
+  location.hash = m[1];
+  return true;
+}
+$('pasteForm').onsubmit = (e) => {
+  e.preventDefault();
+  if (!useLink($('pasteInput').value)) toast(t('pasteBad'));
+  else $('pasteInput').value = '';
+};
 $('gateBackend').onclick = () => { renderBackends(); backends.forEach(checkHealth); openDrawer(true); };
 $('addBackend').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (useLink($('backendInput').value)) { $('backendInput').value = ''; openDrawer(false); return; }
   const v = norm($('backendInput').value);
   if (!/^https:\/\/[^\s/]+/.test(v) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(v)) return toast(t('invalidUrl'), true);
   const b = upsertBackend(v);
@@ -1561,7 +1583,7 @@ loadPresetBackends().then(() => {
   if (location.hash === '#guide') {
     history.replaceState(null, '', location.pathname + location.search);
     openHelp(0);
-  } else if (!backends.length && !store.get('helpSeen', false)) openHelp(0);
+  }
 });
 setInterval(() => { if (state) renderActivity(state); }, 30000);
 
