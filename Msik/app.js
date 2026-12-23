@@ -1,4 +1,3 @@
-/* Msik dashboard: talks to the bot API that /web links to. */
 
 const I = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
@@ -137,14 +136,13 @@ const T = {
 const $ = (id) => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(`msik.${k}`); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(`msik.${k}`, JSON.stringify(v)); } catch { /* private mode */ } },
-  del(k) { try { localStorage.removeItem(`msik.${k}`); } catch { /* ignore */ } },
+  set(k, v) { try { localStorage.setItem(`msik.${k}`, JSON.stringify(v)); } catch { } },
+  del(k) { try { localStorage.removeItem(`msik.${k}`); } catch { } },
 };
 
 let lang = store.get('lang', (navigator.language || 'de').startsWith('de') ? 'de' : 'en');
 const t = (k, vars = {}) => (T[lang][k] || k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 
-/* ---------- backends + session from the /web link ---------- */
 const norm = (u) => String(u || '').trim().replace(/\/+$/, '');
 let backends = store.get('backends', []);
 const legacy = store.get('session', null);
@@ -160,8 +158,6 @@ function upsertBackend(api, data = {}) {
   saveBackends();
   return b;
 }
-/* Every Discord server is its own session with its own link. The dashboard keeps the link of
-   each server per backend, so someone on several servers can switch without a new /web. */
 function tokenInfo(token) {
   try {
     const d = JSON.parse(decodeURIComponent(escape(atob(String(token).split('.')[0].replace(/-/g, '+').replace(/_/g, '/')))));
@@ -194,7 +190,6 @@ function pickSession() {
 }
 pickSession();
 
-// Shared list of known backends (gh-pages: Msik/backends.json), merged without tokens.
 async function loadPresetBackends() {
   try {
     const res = await fetch('backends.json', { cache: 'no-store' });
@@ -208,10 +203,10 @@ async function loadPresetBackends() {
     }
     if (!activeApi && backends[0]) activeApi = backends[0].api;
     saveBackends();
-  } catch { /* optional file */ }
+  } catch { }
 }
 
-const health = new Map(); // api -> { ok, name }
+const health = new Map();
 async function checkHealth(b) {
   try {
     const ctl = new AbortController();
@@ -237,7 +232,7 @@ function renderBackends() {
     const btn = el('button', 'bk');
     btn.type = 'button';
     let host = b.api;
-    try { host = new URL(b.api).host; } catch { /* keep */ }
+    try { host = new URL(b.api).host; } catch { }
     btn.append(el('b', '', b.name || h?.name || host), el('span', '', b.token ? host : `${host} · ${t('noToken')}`));
     btn.title = b.api;
     btn.onclick = () => selectBackend(b.api);
@@ -268,7 +263,6 @@ function restart() {
   start();
 }
 
-/* ---------- API ---------- */
 const nameHeader = () => (store.get('guestName', '') ? { 'X-Msik-Name': store.get('guestName', '') } : {});
 async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(session.api + path, {
@@ -281,7 +275,6 @@ async function api(path, { method = 'GET', body } = {}) {
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
 }
-/* Shows the expected result at once; the bot's answer then confirms or corrects it. */
 function predict(action, value) {
   if (!state) return;
   const s = { ...state, queue: [...state.queue], history: [...state.history] };
@@ -311,7 +304,6 @@ const control = (action, value) => (predict(action, value), api('/api/control', 
   .then((s) => { render(s); return s; })
   .catch((e) => { toast(e.message, true); api('/api/state').then(render).catch(() => {}); });
 
-/* ---------- formatting ---------- */
 const fmt = (s) => {
   s = Math.max(0, Math.floor(s || 0));
   const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const sec = String(s % 60).padStart(2, '0');
@@ -345,14 +337,11 @@ function iconBtn(icon, title, onClick) {
   return b;
 }
 
-/* ---------- state + rendering ---------- */
 let state = null;
 let tickBase = { pos: 0, at: 0 };
 let seeking = false;
 let lastVol = store.get('lastVol', 60);
 
-// Answers can arrive out of order (live update before the HTTP reply). Only newer bot states win,
-// otherwise an old "loading" state could stick on the play button.
 let serverAt = 0;
 let serverRev = 0;
 let lastError = null;
@@ -365,8 +354,6 @@ function hintTrack(tr) {
   api('/api/prefetch', { method: 'POST', body: { track: tr } }).catch(() => {});
 }
 
-// The loading spinner shows for at most 2 s. If the bot is still "loading" after that (or a live
-// update got lost), the button falls back to play/pause and the state is fetched again.
 const LOADING_MAX = 2000;
 let loadingKey = null;
 let loadingSince = 0;
@@ -409,7 +396,6 @@ function render(s, local = false) {
   tickBase = { pos: s.position || 0, at: performance.now() };
   const c = s.current;
 
-  // cover + meta
   const cover = $('cover');
   if (c?.thumbnail) {
     if (cover.dataset.src !== c.thumbnail) {
@@ -569,7 +555,6 @@ function updateEmpty() {
   if (tab === 'playlists') $('queueEmpty').hidden = true;
 }
 
-/* drag & drop reorder */
 let dragId = null;
 function dnd(li) {
   li.addEventListener('dragstart', (e) => { dragId = li.dataset.id; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
@@ -595,7 +580,6 @@ function dnd(li) {
 }
 const clearDrop = () => document.querySelectorAll('.drop-before,.drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
 
-/* ---------- search (live while typing) ---------- */
 let lastResults = [];
 let searchSeq = 0;
 let searchCtl = null;
@@ -608,7 +592,6 @@ function liveSearch() {
   clearTimeout(searchTimer);
   const q = $('searchInput').value.trim();
   if (q.length < 2) { searchCtl?.abort(); $('results').hidden = true; setBusy(false); return; }
-  // links are pasted in one go, so search them at once; text waits until typing pauses
   searchTimer = setTimeout(() => doSearch(q), isLink(q) ? 0 : 150);
 }
 
@@ -669,8 +652,6 @@ function showResults(r, q) {
     );
     li.append(tx, el('span', 'd', tr.duration ? fmt(tr.duration) : ''), acts);
     li.addEventListener('dblclick', () => addTracks([tr]));
-    // pointer on a song (or finger down on a phone): the bot starts looking up its stream already
-    // only when the pointer rests on it a moment, not while just moving across the list
     let hintTimer = null;
     li.addEventListener('pointerenter', () => { hintTimer = setTimeout(() => hintTrack(tr), 350); });
     li.addEventListener('pointerleave', () => clearTimeout(hintTimer));
@@ -709,7 +690,6 @@ async function addPlaylist(url) {
 }
 
 async function addTracks(tracks, next = false, now = false) {
-  // show it at once: as the current song (loading) or in the queue
   if (state) {
     const s = { ...state, queue: [...state.queue] };
     const list = tracks.map((tr) => ({ ...tr, id: `tmp-${Math.random().toString(16).slice(2)}`, requester: sessInfo?.name }));
@@ -738,10 +718,9 @@ async function addAll() {
   } catch (e) { toast(e.message, true); }
 }
 
-/* ---------- voice channel ---------- */
 let channels = { channels: [], selected: null, mine: null };
 async function loadChannels() {
-  try { channels = await api('/api/channels'); renderChannels(); } catch { /* keep old list */ }
+  try { channels = await api('/api/channels'); renderChannels(); } catch { }
 }
 function renderChannels() {
   const sel = $('channelSel');
@@ -765,7 +744,6 @@ function renderChannels() {
     (group || sel).append(o);
   }
   if (cur && !known.has(cur.id)) { const o = el('option', '', cur.name); o.value = cur.id; sel.append(o); }
-  // show where the bot is now; when it is not in a channel, show the saved choice
   sel.value = cur?.id || channels.selected || '';
   sel.title = cur ? `${t('inChannel')}: ${cur.name}` : t('notConnected');
 }
@@ -781,7 +759,6 @@ async function chooseChannel(id) {
   } catch (e) { toast(e.message, true); renderChannels(); }
 }
 
-/* ---------- live connection ---------- */
 let es = null;
 let resyncing = false;
 function connect() {
@@ -791,7 +768,6 @@ function connect() {
   es.addEventListener('tick', (e) => {
     const d = JSON.parse(e.data);
     if (state && !seeking) { state.paused = d.paused; tickBase = { pos: d.position, at: performance.now() }; }
-    // someone else changed something and we missed the live update (dropped or buffered) -> catch up
     const missed = state && d.rev != null && d.rev > serverRev && !state.local;
     const stuckLoading = state && d.loading === false && state.loading && !state.local;
     if ((missed || stuckLoading) && !resyncing && !seeking) {
@@ -817,7 +793,6 @@ async function probe() {
   }
 }
 
-/* ---------- gate (no / bad session) ---------- */
 function showGate(kind) {
   es?.close();
   $('app').hidden = true;
@@ -838,11 +813,9 @@ async function start() {
   pickSession();
   if (!activeApi) return showGate('nobackend');
   if (!session) return showGate('none');
-  // show the last known panel at once and open the live connection right away;
-  // the fresh session data replaces it a moment later
   const cacheKey = `sessCache:${session.api}`;
   const cached = store.get(cacheKey, null);
-  if (cached?.token === session.token && cached.s) { try { showSession(cached.s); } catch { /* old format */ } }
+  if (cached?.token === session.token && cached.s) { try { showSession(cached.s); } catch { } }
   connect();
   try {
     const s = await api('/api/session');
@@ -879,7 +852,6 @@ function showSession(s) {
   }
 }
 
-/* ---------- saved playlists ---------- */
 let pls = [];
 let openPl = null;
 async function loadPlaylists() {
@@ -991,7 +963,7 @@ function openServerPicker() {
 }
 $('server').onclick = (e) => { e.stopPropagation(); if ($('plPop').hidden) openServerPicker(); else closePop(); };
 async function openPlPicker(btn, tracks) {
-  if (!pls.length) { try { pls = (await api('/api/playlists')).playlists; } catch { /* empty list */ } }
+  if (!pls.length) { try { pls = (await api('/api/playlists')).playlists; } catch { } }
   const pop = $('plPop');
   pop.replaceChildren(el('div', 'pop-title', t('plAddTo')));
   for (const p of pls) {
@@ -1023,7 +995,6 @@ async function openPlPicker(btn, tracks) {
 document.addEventListener('click', (e) => { if (!$('plPop').hidden && !$('plPop').contains(e.target)) closePop(); });
 document.addEventListener('scroll', closePop, true);
 
-/* ---------- server settings + owner tools ---------- */
 function fillTextSelect(sel, list, value, firstLabel) {
   sel.replaceChildren();
   const first = el('option', '', firstLabel); first.value = ''; sel.append(first);
@@ -1136,7 +1107,6 @@ async function ownAction(action, okMsg) {
   } catch (e) { toast(e.message, true); }
 }
 
-/* ---------- sharing ---------- */
 async function shareLink() {
   try {
     const r = await api('/api/share', { method: 'POST', body: {} });
@@ -1153,7 +1123,6 @@ function askName() {
   setTimeout(() => $('nameInput').focus(), 50);
 }
 
-/* ---------- i18n + settings ---------- */
 let sessInfo = null;
 function renderSessionInfo() {
   if (!sessInfo) return;
@@ -1210,7 +1179,6 @@ function toast(msg, err = false) {
   toastTimer = setTimeout(() => { n.hidden = true; }, 3200);
 }
 
-/* ---------- tutorial ---------- */
 const README = 'https://github.com/Labtoso/Bots/tree/Msik#readme';
 const SW = '<div class="help-swatches"><button class="sw" data-accent="titan" style="--c:#c9ab8c" title="Wüstentitan"></button><button class="sw" data-accent="alpine" style="--c:#7fa58a" title="Alpengrün"></button><button class="sw" data-accent="rose" style="--c:#dca595" title="Roségold"></button><button class="sw" data-accent="starlight" style="--c:#e6dac4" title="Sternenlicht"></button><button class="sw" data-accent="bordeaux" style="--c:#b5566a" title="Bordeaux"></button></div>';
 const CMD = (c) => `<div class="cmd"><code>${c}</code><button class="btn sm copy" type="button" data-copy="${c}"></button></div>`;
@@ -1357,7 +1325,7 @@ function renderHelp() {
   $('helpBody').querySelectorAll('.copy').forEach((b) => {
     b.textContent = t('copy');
     b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = t('copied'); } catch { /* blocked */ }
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = t('copied'); } catch { }
       setTimeout(() => { b.textContent = t('copy'); }, 1500);
     });
   });
@@ -1376,7 +1344,6 @@ function openHelp(step = 0) {
 }
 function closeHelp() { $('help').hidden = true; $('helpBg').hidden = true; store.set('helpSeen', true); }
 
-/* ---------- wire up ---------- */
 $('openSettings').innerHTML = svg('gear');
 $('closeSettings').innerHTML = svg('x');
 $('closeResults').innerHTML = svg('x');
@@ -1524,7 +1491,6 @@ let volTimer; let volSent = 0;
 $('volume').addEventListener('input', (e) => {
   const v = Number(e.target.value);
   setVolumeUI(v);
-  // send while dragging (at most every 70 ms) and once more at the end
   clearTimeout(volTimer);
   const now = performance.now();
   if (now - volSent > 70) { volSent = now; control('volume', v); } else volTimer = setTimeout(() => { volSent = performance.now(); control('volume', v); }, 70);
@@ -1586,7 +1552,6 @@ loadPresetBackends().then(() => {
 });
 setInterval(() => { if (state) renderActivity(state); }, 30000);
 
-/* ---------- left sidebar: player, playlists, settings, guide; bot profile and pranks only for the owner account ---------- */
 const NAV_ICONS = {
   music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',

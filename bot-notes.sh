@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Writes the backend addresses of the Msik and AIO bots into the container Notes on a Proxmox host
-# (Proxmox UI: container -> Summary). One helper for both bots, so a container that runs both
-# gets one note with both addresses instead of two helpers overwriting each other.
-#
-#   bot-notes               all running containers tagged "msik" or "aio"
-#   bot-notes aio 105       only container 105, prints "<ID> <AIO backend address>"
-#   bot-notes msik          all Msik containers, prints "<ID> <Msik backend address>"
-#   bot-notes --print 105   prints all links of the bots in container 105 for the shell (no Notes change)
 set -uo pipefail
 
 only=""; print=0

@@ -1,8 +1,3 @@
-/*
- * English for the AIO panel. Keys are the German texts of the panel, values the English ones.
- * To add another language: copy this file (e.g. lang/fr.js), change the code, name and texts,
- * and load it in index.html before i18n.js. A text without translation stays German.
- */
 (function () {
   const L = (window.AIO_LANGS = window.AIO_LANGS || {});
   const T = (s) => (window.i18n ? window.i18n.tr(s) : (L.en.texts[s.trim()] ?? s));
@@ -10,7 +5,6 @@
     name: 'English',
     locale: 'en-GB',
     texts: {
-      /* header, gate, backends */
       'Menü': 'Menu', 'Einstellungen': 'Settings', 'Akzentfarbe': 'Accent colour', 'Sprache': 'Language',
       'Violett': 'Violet', 'Wüstentitan': 'Desert Titanium', 'Alpengrün': 'Alpine Green', 'Roségold': 'Rose Gold', 'Sternenlicht': 'Starlight', 'Bordeaux': 'Bordeaux', 'Blau': 'Blue', 'Grün': 'Green', 'Pink': 'Pink', 'Grau': 'Grey', 'Rot': 'Red',
       'Kein Panel-Link': 'No panel link',
@@ -38,14 +32,12 @@
       'Du hast ungespeicherte Änderungen.': 'You have unsaved changes.', 'Verwerfen': 'Discard', 'Speichern': 'Save',
       'Gespeichert': 'Saved', 'Ungespeicherte Änderungen verwerfen?': 'Discard unsaved changes?',
 
-      /* form controls */
       'Einfügen': 'Insert', 'Standard': 'Default', '(kein Zugriff)': '(no access)', 'Kein Kanal': 'No channel',
       '(gelöschter Kanal)': '(deleted channel)', '(über dem Bot)': '(above the bot)', 'Keine Rolle': 'No role', '(gelöscht)': '(deleted)',
       '+ hinzufügen': '+ add', 'Emoji wählen': 'Pick emoji', 'Hinzufügen': 'Add', 'Noch nichts angelegt.': 'Nothing here yet.',
       '(ohne Name)': '(no name)', 'Nach oben': 'Move up', 'Nach unten': 'Move down', 'Löschen': 'Delete',
       'An': 'On', 'Aus': 'Off', 'an': 'on', 'aus': 'off', 'Aktiv': 'Active',
 
-      /* message editor + preview */
       '(leere Nachricht)': '(empty message)', 'Stil-Profil': 'Style profile', 'Server-Standard': 'Server default', 'Farbe': 'Colour',
       'Autor': 'Author', 'Name (optional)': 'Name (optional)', 'Autor-Bild (URL)': 'Author image (URL)', 'https://… oder {user.avatar}': 'https://… or {user.avatar}',
       'Titel': 'Title', 'Titel-Link': 'Title link', 'Beschreibung': 'Description', 'Felder': 'Fields', 'Feld': 'Field', 'Keine Felder.': 'No fields.',
@@ -65,18 +57,15 @@
       'Formatieren': 'Format', 'Kopieren': 'Copy', 'Kopiert': 'Copied', 'Datei laden': 'Load file', 'Herunterladen': 'Download',
       '(im JSON bearbeiten)': '(edit in JSON)',
 
-      /* navigation, notices */
       'Dem Bot fehlen Rechte von Discord:': 'The bot is missing permissions from Discord:', 'und': 'and', '. Schalte sie im': '. Turn them on in the',
       'Developer Portal': 'Developer Portal',
       'unter Bot → Privileged Gateway Intents ein und starte den Bot neu. Bis dahin gehen Willkommen, Logs, Auto-Mod und Textbefehle nur teilweise.': 'under Bot → Privileged Gateway Intents and restart the bot. Until then welcome, logs, auto-mod and text commands only work partly.',
       'Allgemein': 'General', 'Community': 'Community', 'Moderation': 'Moderation', 'Benachrichtigungen': 'Notifications', 'Server': 'Server', 'Nur für dich': 'Only for you', 'Hilfe': 'Help',
 
-      /* overview */
       'Übersicht': 'Overview', 'Mitglieder': 'Members', 'Mitglieder mit XP': 'Members with XP', 'offene Tickets': 'open tickets', 'laufende Gewinnspiele': 'running giveaways',
       'Module': 'Modules', 'Klick auf ein Modul, um es einzurichten. Grün = aktiv.': 'Click a module to set it up. Green = active.',
       'Letzte Änderungen im Panel': 'Latest changes in the panel', 'Noch nichts geändert.': 'Nothing changed yet.', 'Minecraft': 'Minecraft',
 
-      /* bot & general */
       'Bot & Allgemein': 'Bot & general', 'Name des Bots, Standard-Stil für alle Nachrichten und wer das Panel öffnen darf.': 'Name of the bot, default style for all messages and who may open the panel.',
       'Auf diesem Server': 'On this server', 'Name des Bots auf diesem Server': 'Name of the bot on this server',
       'Leer = normaler Name. Ändert den Server-Nicknamen des Bots.': 'Empty = normal name. Changes the bot’s nickname on this server.',
@@ -96,7 +85,6 @@
       'Aktivität': 'Activity', 'Art': 'Type', 'Eigener Status': 'Custom status', 'Spielt …': 'Playing …', 'Hört …': 'Listening to …', 'Schaut …': 'Watching …', 'Tritt an in …': 'Competing in …',
       'Status gespeichert': 'Status saved', 'Status speichern': 'Save status',
 
-      /* embed editor */
       'Embed-Editor': 'Embed editor',
       'Nachrichten mit Embeds bauen und senden, bestehende Bot-Nachrichten bearbeiten und Stil-Profile (Farben, Autor, Fußzeile) speichern.': 'Build and send messages with embeds, edit existing bot messages and save style profiles (colours, author, footer).',
       'Nachricht': 'Message', 'Stil-Profile': 'Style profiles', 'Vorlagen': 'Templates', 'Gesendet': 'Sent',
@@ -111,7 +99,6 @@
       'Gespeicherte Nachrichten. „Öffnen“ lädt sie in den Editor.': 'Saved messages. “Open” loads them into the editor.', 'Öffnen': 'Open', 'Noch keine Vorlagen.': 'No templates yet.',
       'Gesendete Nachrichten': 'Sent messages', 'Wann': 'When', 'Bearbeiten': 'Edit', 'Noch nichts gesendet.': 'Nothing sent yet.', 'Kanal': 'Channel',
 
-      /* moderation */
       'Bann, Kick, Timeout, Verwarnungen': 'Ban, kick, timeout, warnings',
       'Befehle: /ban /unban /kick /softban /timeout /untimeout /warn /warnings /delwarn /clearwarns /purge /slowmode /lock /unlock. Wer welche Befehle sieht, regelst du in Discord unter Servereinstellungen → Integrationen.': 'Commands: /ban /unban /kick /softban /timeout /untimeout /warn /warnings /delwarn /clearwarns /purge /slowmode /lock /unlock. Who sees which commands is set in Discord under Server Settings → Integrations.',
       'Mod-Log Kanal': 'Mod log channel', 'Standard-Timeout': 'Default timeout', 'Minuten': 'minutes', 'Grund ist Pflicht': 'Reason is required',
@@ -125,7 +112,6 @@
       'Suchen nach Name, ID, Grund …': 'Search by name, ID, reason …', 'Fall': 'Case', 'Mitglied': 'Member', 'Grund': 'Reason', 'Von': 'By',
       'Nur löschen': 'Delete only', 'Löschen + verwarnen': 'Delete + warn', 'Löschen + Timeout': 'Delete + timeout', 'Löschen + kicken': 'Delete + kick', 'Löschen + bannen': 'Delete + ban',
 
-      /* automod */
       'Auto-Mod': 'Auto-mod', 'Filter gegen Spam, Links, Beleidigungen': 'Filters against spam, links, insults',
       'Löscht Nachrichten, die gegen Regeln verstoßen, und bestraft auf Wunsch. Mitglieder mit „Nachrichten verwalten“ sind ausgenommen.': 'Deletes messages that break the rules and punishes if you want. Members with “Manage Messages” are exempt.',
       'Log-Kanal': 'Log channel', 'Hinweis löschen nach': 'Delete notice after', 'Hinweis im Kanal (leer = keiner)': 'Notice in the channel (empty = none)',
@@ -138,7 +124,6 @@
       'Max. Emojis': 'Max. emojis', 'Zu viele Zeilen': 'Too many lines', 'Max. Zeilen': 'Max. lines', 'Zalgo-Text': 'Zalgo text', 'Text mit übereinandergestapelten Zeichen': 'Text with stacked characters',
       'Wiederholungstäter': 'Repeat offenders', 'Zusätzliche Strafe nach mehreren Verstößen': 'Extra punishment after several violations', 'Verstöße': 'Violations', 'innerhalb von': 'within', 'Stunden': 'hours',
 
-      /* logs */
       'Logs': 'Logs', 'Gelöschte Nachrichten, Beitritte, Rollen …': 'Deleted messages, joins, roles …',
       'Schreibt mit, was auf dem Server passiert. Jede Kategorie kann einen eigenen Kanal haben.': 'Records what happens on the server. Every category can have its own channel.',
       'Kanäle': 'Channels', 'Standard-Kanal': 'Default channel', 'Sprachkanäle': 'Voice channels', 'Diese Kanäle nicht loggen': 'Do not log these channels', 'Bots ignorieren': 'Ignore bots',
@@ -146,7 +131,6 @@
       'Rollen eines Mitglieds': 'Roles of a member', 'Kanal erstellt': 'Channel created', 'Kanal gelöscht': 'Channel deleted', 'Rolle erstellt': 'Role created', 'Rolle gelöscht': 'Role deleted',
       'Sprachkanal betreten/verlassen': 'Voice channel join/leave', 'Einladung erstellt': 'Invite created', 'Was geloggt wird': 'What gets logged',
 
-      /* welcome */
       'Willkommen': 'Welcome', 'Begrüßung, Abschied, Auto-Rollen': 'Welcome, goodbye, auto roles',
       'Begrüßt neue Mitglieder, verabschiedet Gehende und gibt automatisch Rollen.': 'Greets new members, says goodbye to leavers and gives roles automatically.',
       'Begrüßung': 'Welcome message', 'Keine Begrüßung im Kanal': 'No welcome in a channel', 'Private Nachricht': 'Direct message', 'Neuen Mitgliedern eine DM schicken': 'Send new members a DM',
@@ -154,7 +138,6 @@
       'Die Bot-Rolle muss in der Rollenliste über diesen Rollen stehen.': 'The bot’s role must be above these roles in the role list.',
       'Rollen für neue Mitglieder': 'Roles for new members', 'Rollen für neue Bots': 'Roles for new bots', 'Verzögerung': 'Delay', 'Sekunden (z. B. für Regel-Bestätigung)': 'seconds (e.g. for rule screening)',
 
-      /* levels */
       'Level & XP': 'Levels & XP', 'XP für Aktivität, Rang-Rollen': 'XP for activity, rank roles',
       'Mitglieder sammeln XP für Nachrichten (und Sprachkanäle) und steigen auf. Befehle: /rank, /leaderboard, /xp.': 'Members earn XP for messages (and voice channels) and level up. Commands: /rank, /leaderboard, /xp.',
       'XP': 'XP', 'XP pro Nachricht von': 'XP per message from', 'Abstand': 'Cooldown', 'XP in Sprachkanälen': 'XP in voice channels', 'Nur wenn mindestens 2 Menschen da sind': 'Only when at least 2 people are there',
@@ -165,7 +148,6 @@
       'Rang-Rolle': 'Rank role', 'Ab Level': 'From level', 'Geändert': 'Changed', 'XP ändern': 'Change XP', 'Level': 'Level', 'Fortschritt': 'Progress', 'Nachr.': 'Msgs.',
       'Noch niemand hat XP.': 'Nobody has XP yet.', 'Alle XP auf diesem Server löschen? Tippe RESET': 'Delete all XP on this server? Type RESET', 'Alle XP gelöscht': 'All XP deleted', 'Alle XP zurücksetzen': 'Reset all XP',
 
-      /* reaction roles */
       'Reaction Roles': 'Reaction roles', 'Rollen per Reaktion, Button oder Menü': 'Roles by reaction, button or menu',
       'Mitglieder holen sich Rollen selbst: per Reaktion, Button oder Auswahlmenü. Nach Änderungen „Veröffentlichen“ klicken.': 'Members pick roles themselves: by reaction, button or select menu. Click “Publish” after changes.',
       'Panels': 'Panels', 'Reaktionen': 'Reactions', 'Buttons': 'Buttons', 'Menü': 'Menu', 'Rollen': 'Roles', 'Rollen auswählen': 'Choose roles',
@@ -173,7 +155,6 @@
       'Nur eine Rolle aus diesem Panel': 'Only one role from this panel', 'Nur geben (Verifizierung)': 'Only give (verification)', 'Nur wegnehmen': 'Only remove', 'Text im Menü': 'Text in the menu',
       'Emoji': 'Emoji', 'Beschriftung': 'Label', 'Farbe (Buttons)': 'Colour (buttons)', 'Beschreibung (Menü)': 'Description (menu)', 'Veröffentlicht': 'Published', 'Veröffentlichen': 'Publish',
 
-      /* custom commands */
       'Präfix-Befehl (!name)': 'Prefix command (!name)', 'Slash-Befehl (/name)': 'Slash command (/name)', 'Nachricht ist genau': 'Message is exactly', 'Nachricht beginnt mit': 'Message starts with', 'Nachricht enthält': 'Message contains',
       'Eigene Befehle': 'Custom commands', 'Eigene Befehle und Auto-Antworten': 'Custom commands and auto replies',
       'Eigene Befehle mit Text oder Embed, als /Slash-Befehl, !Präfix-Befehl oder automatische Antwort auf Wörter. Können auch Rollen geben oder nehmen.': 'Your own commands with text or embed, as /slash command, !prefix command or automatic reply to words. They can also give or take roles.',
@@ -183,19 +164,16 @@
       'Nur für Auslöser sichtbar (Slash)': 'Only visible to the user (slash)', 'Gibt Rollen': 'Gives roles', 'Nimmt Rollen': 'Takes roles', 'Nur mit Rolle': 'Only with role', 'Nur in Kanälen': 'Only in channels',
       'Abklingzeit': 'Cooldown', 'Sekunden pro Mitglied': 'seconds per member',
 
-      /* birthdays */
       'Geburtstage': 'Birthdays', 'Glückwünsche und Geburtstagsrolle': 'Wishes and birthday role',
       'Mitglieder tragen ihren Geburtstag mit /geburtstag setzen ein. Am Tag gratuliert der Bot und gibt für 24 Stunden eine Rolle.': 'Members add their birthday with /geburtstag setzen. On the day the bot congratulates and gives a role for 24 hours.',
       'Geburtstagsrolle': 'Birthday role', 'Uhrzeit': 'Time', 'Noch niemand.': 'Nobody yet.',
       'Jan': 'Jan', 'Feb': 'Feb', 'Mär': 'Mar', 'Apr': 'Apr', 'Mai': 'May', 'Jun': 'Jun', 'Jul': 'Jul', 'Aug': 'Aug', 'Sep': 'Sep', 'Okt': 'Oct', 'Nov': 'Nov', 'Dez': 'Dec',
 
-      /* giveaways */
       'Gewinnspiele': 'Giveaways', 'Gewinnspiele mit Button': 'Giveaways with a button',
       'Mitglieder machen per Button mit, am Ende zieht der Bot die Gewinner. Auch mit /giveaway start.': 'Members join with a button, at the end the bot draws the winners. Also with /giveaway start.',
       'Neues Gewinnspiel': 'New giveaway', 'Preis': 'Prize', 'z. B. Nitro': 'e.g. Nitro', 'Gewinner': 'Winners', 'Alle': 'All', 'Gewinnspiel gestartet': 'Giveaway started', 'Starten': 'Start',
       'Aussehen': 'Look', 'Teilnehmer': 'Entries', 'beendet': 'ended', 'Neu gezogen': 'Rerolled', 'Neu ziehen': 'Reroll', 'Beendet': 'Ended', 'Jetzt beenden': 'End now', 'Aus der Liste löschen': 'Remove from the list', 'Noch keine.': 'None yet.',
 
-      /* booster */
       'Server-Booster': 'Server boosters', 'Danke-Nachricht und Rollen für Booster': 'Thank-you message and roles for boosters',
       'Bedankt sich, wenn jemand den Server boostet, gibt Boostern extra Rollen und meldet auf Wunsch, wenn ein Boost endet.': 'Says thanks when someone boosts the server, gives boosters extra roles and can announce when a boost ends.',
       'Danke-Nachricht': 'Thank-you message', 'Kommt, sobald jemand den Server boostet. Discord meldet Boosts manchmal ein paar Sekunden später.': 'Sent as soon as someone boosts the server. Discord sometimes reports boosts a few seconds late.',
@@ -207,7 +185,6 @@
       'Jeder Boost und jedes Boost-Ende landen hier.': 'Every boost and every boost end is posted here.', 'Lädt …': 'Loading …', 'Aktuelle Booster': 'Current boosters',
       'Boosts': 'Boosts', 'Boost-Level': 'Boost level', 'Booster': 'Boosters', 'Boosts seit der Bot da ist': 'Boosts since the bot joined', 'Gerade boostet niemand.': 'Nobody is boosting right now.',
 
-      /* join roles, server profile, booster roles */
       'Name oder ID suchen …': 'Search name or ID …', 'eigenes Bild': 'own picture', 'öffentliches Bild': 'public picture', 'Leer = die öffentliche Bio gilt': 'Empty = the public bio applies',
       'Profil auf diesem Server': 'Profile on this server', 'Profilbild, Banner und Bio nur für diesen Server. Was hier leer ist, kommt vom öffentlichen Profil.': 'Avatar, banner and bio only for this server. Whatever is empty here comes from the public profile.',
       'Öffentliches Bild gilt wieder': 'The public picture applies again', 'Öffentliches Bild nutzen': 'Use public picture', 'Bio auf diesem Server': 'Bio on this server',
@@ -226,7 +203,6 @@
       'Rollen ab einer Anzahl Boosts': 'Roles from a number of boosts', 'Keine Stufen.': 'No steps.', 'Ab Boosts (einer Person)': 'From boosts (of one person)', 'Stufe': 'Step',
       'Discord bremst gerade, bitte gleich nochmal versuchen.': 'Discord is slowing down requests, please try again in a moment.',
 
-      /* bugs and suggestions */
       'streyn': 'streyn', 'Bugs': 'Bugs', 'Behoben': 'Fixed', 'Update-Vorschläge': 'Update suggestions', 'Umgesetzt': 'Finished',
       'Bug-Reports im Forum: neue Posts bekommen den Tag „new“, der Status wechselt per Klick (oder durch Claude) auf „in development“ und „fixed“.': 'Bug reports in a forum: new posts get the tag “new”, the status changes with a click (or by Claude) to “in development” and “fixed”.',
       'Vorschläge im Forum: neue Posts bekommen den Tag „new“, der Status wechselt per Klick (oder durch Claude) auf „in development“ und „finished“.': 'Suggestions in a forum: new posts get the tag “new”, the status changes with a click (or by Claude) to “in development” and “finished”.',
@@ -243,7 +219,6 @@
       'Bitte zuerst einen Forum-Kanal wählen und speichern.': 'Please choose a forum channel and save first.', 'Der gewählte Kanal ist kein Forum.': 'The chosen channel is not a forum.',
       'Ein Forum kann höchstens 20 Tags haben.': 'A forum can have at most 20 tags.', 'Unbekanntes Forum': 'Unknown forum',
 
-      /* github */
       'GitHub': 'GitHub', 'Releases, Commits, Issues und PRs': 'Releases, commits, issues and PRs',
       'Postet fortlaufend, was in GitHub-Repositorys neu ist: Releases, Commits, Tags, Issues und Pull Requests. Pro Repository und Art einstellbar: Kanal, Ping, Filter und eigene Nachricht.': 'Keeps posting what is new in GitHub repositories: releases, commits, tags, issues and pull requests. Per repository and kind you set the channel, ping, filters and your own message.',
       'Ohne Token erlaubt GitHub 60 Abfragen pro Stunde, unveränderte Antworten zählen nicht. Für viele Repositorys GITHUB_TOKEN in die .env des Bots eintragen.': 'Without a token GitHub allows 60 requests per hour, unchanged answers do not count. For many repositories put GITHUB_TOKEN into the bot’s .env.',
@@ -265,7 +240,6 @@
       'leer = Standard-Branch oder Branch aus dem Link': 'empty = default branch or the branch from the link',
       'Kanal fehlt oder der Bot darf dort nicht schreiben.': 'Channel missing or the bot may not write there.',
 
-      /* starboard, minecraft */
       'Starboard': 'Starboard', 'Beliebte Nachrichten sammeln': 'Collect popular messages', 'Nachrichten mit genug ⭐-Reaktionen landen automatisch im Starboard-Kanal.': 'Messages with enough ⭐ reactions end up in the starboard channel automatically.',
       'Ab Reaktionen': 'From reactions', 'Eigene Reaktion zählt': 'Own reaction counts', 'Kanäle ignorieren': 'Ignore channels', 'keine Daten': 'no data',
       'Wann welcher Server online ist': 'When which server is online',
@@ -282,7 +256,6 @@
       'Benennt einen (Sprach-)Kanal nach dem Status, z. B. „🟢 Survival: 5/20“. Discord erlaubt nur 2 Umbenennungen pro 10 Minuten.': 'Names a (voice) channel after the status, e.g. “🟢 Survival: 5/20”. Discord only allows 2 renames per 10 minutes.',
       'Server wählen': 'Choose server', 'Zähler': 'Counter', 'wählen': 'choose', 'Name wenn online': 'Name when online', 'Name wenn offline': 'Name when offline',
 
-      /* social, timers */
       'RSS / Webseite': 'RSS / website', '@kanal oder Kanal-Link': '@channel or channel link', 'Social-Alerts': 'Social alerts', 'YouTube, Twitch, Reddit, RSS …': 'YouTube, Twitch, Reddit, RSS …',
       'Meldet neue Videos, Livestreams und Beiträge. Ohne API-Schlüssel.': 'Announces new videos, live streams and posts. No API key needed.', 'Prüfen alle': 'Check every', 'Feeds': 'Feeds', 'Neuer Feed': 'New feed',
       'Feed': 'Feed', 'Plattform': 'Platform', 'Kanal / Quelle': 'Channel / source', 'Anzeigename': 'Display name', 'Posten in': 'Post in', 'Erwähnen': 'Mention',
@@ -292,7 +265,6 @@
       'Mo': 'Mon', 'Di': 'Tue', 'Mi': 'Wed', 'Do': 'Thu', 'Fr': 'Fri', 'Sa': 'Sat', 'So': 'Sun',
       'Erinnerung': 'Reminder', 'Vergesst nicht …': 'Don’t forget …', 'Zeitpunkt': 'Time', 'Tage': 'Days', 'Täglich': 'Daily', 'An Wochentagen': 'On weekdays', 'Alle X Minuten': 'Every X minutes', 'Einmal': 'Once',
 
-      /* tickets, counters, temp voice */
       'Tickets': 'Tickets', 'Support-Tickets per Button': 'Support tickets with a button',
       'Mitglieder öffnen per Button ein privates Ticket. Beim Schließen bekommt der Log-Kanal und das Mitglied den Verlauf als Datei.': 'Members open a private ticket with a button. When it closes, the log channel and the member get the transcript as a file.',
       'Kategorie für Tickets': 'Category for tickets', 'Keine (oben)': 'None (top)', 'Support-Rollen': 'Support roles', 'Max. offene Tickets pro Mitglied': 'Max. open tickets per member', 'Kanalname': 'Channel name',
@@ -307,7 +279,6 @@
       '„Erstellen“-Kanal': '“Create” channel', 'Kategorie': 'Category', 'Wie der Erstellen-Kanal': 'Same as the create channel', '{user.name} = Name des Mitglieds': '{user.name} = name of the member',
       'Max. Personen': 'Max. people', '0 = unbegrenzt': '0 = unlimited',
 
-      /* only for you: prank, tools, rights, servers */
       'Prank': 'Prank', 'Harmlose Scherze für diesen Server. Nur du siehst diesen Bereich, alles lässt sich jederzeit stoppen.': 'Harmless jokes for this server. Only you see this area, everything can be stopped at any time.',
       'Werkzeuge': 'Tools', 'Personen sperren, wer gerade im Panel ist, Status, Logs und Neustart.': 'Block people, who is in the panel right now, status, logs and restart.',
       'Discord-ID, @Erwähnung oder Name': 'Discord ID, @mention or name', 'Entsperren': 'Unblock', 'Entsperrt': 'Unblocked', 'Niemand gesperrt.': 'Nobody blocked.', 'Sperren': 'Block',
@@ -324,7 +295,6 @@
       'Gesperrt (niemand)': 'Blocked (nobody)', '+ Mitglied (Name oder ID)': '+ member (name or ID)', 'Niemand gefunden': 'Nobody found', 'Niemand gefunden.': 'Nobody found.',
       'Darf benutzen, wer eine der Rollen hat oder als Mitglied eingetragen ist. Du selbst darfst immer.': 'Anyone with one of the roles or listed as a member may use it. You always may.',
       'eigene Regel': 'own rule', 'alle': 'everyone',
-      // descriptions of the bot's commands
       'Bann + sofort entbannen (löscht Nachrichten der letzten Tage)': 'Ban + unban right away (deletes recent messages)', 'Bannt ein Mitglied': 'Bans a member',
       'Die aktivsten Mitglieder': 'The most active members', 'Entsperrt diesen Kanal': 'Unlocks this channel', 'Hebt den Timeout auf': 'Removes the timeout', 'Hebt einen Bann auf': 'Lifts a ban',
       'Löscht Nachrichten in diesem Kanal': 'Deletes messages in this channel', 'Löscht alle Verwarnungen eines Mitglieds': 'Deletes all warnings of a member', 'Löscht eine Verwarnung': 'Deletes a warning',
@@ -335,7 +305,6 @@
       'Server & Panels': 'Servers & panels', 'Alle Server, auf denen der Bot ist. Öffne das Panel eines Servers oder lass den Bot einen Server verlassen.': 'All servers the bot is on. Open the panel of a server or let the bot leave a server.',
       'Panel öffnen': 'Open panel', 'Server verlassen': 'Leave server',
 
-      /* guide */
       'Install.bat herunterladen': 'Download Install.bat',
       'oder den Befehl in PowerShell einfügen. Keine extra Rechte nötig, Node.js ist dabei. Startet mit Windows und aktualisiert sich alle 15 Minuten selbst.': 'or paste the command into PowerShell. No extra rights needed, Node.js is included. Starts with Windows and updates itself every 15 minutes.',
       'Debian, Ubuntu oder Fedora. Mit eigener Domain gibt es HTTPS über Caddy, sonst einen Cloudflare-Tunnel. Läuft als Dienst „aio“ und aktualisiert sich alle 15 Minuten selbst.': 'Debian, Ubuntu or Fedora. With your own domain you get HTTPS through Caddy, otherwise a Cloudflare tunnel. Runs as the service “aio” and updates itself every 15 minutes.',
@@ -350,7 +319,6 @@
       'Auf dem Server': 'On the server, type', 'eingeben. Der Link öffnet dieses Panel und verbindet das Backend von selbst.': 'to get a link. It opens this panel and connects the backend by itself.',
       'Den Namen des Bots stellst du hier unter': 'You set the name of the bot here under', 'ein.': '', 'Anleitung': 'Guide', 'Bot anlegen, installieren und einrichten.': 'Create, install and set up the bot.', 'Zurück': 'Back',
 
-      /* prank panel */
       'Mitglieder verschieben': 'Move members', 'Mitglieder stummschalten': 'Mute members', 'Mitglieder taub schalten': 'Deafen members', 'Spitznamen verwalten': 'Manage nicknames',
       'Reaktionen hinzufügen': 'Add reactions', 'Nachrichten senden': 'Send messages', 'Timeout vergeben': 'Timeout members', 'Verbinden': 'Connect', 'Sprechen': 'Speak', 'bis du stoppst': 'until you stop',
       'Mitglied suchen (Name oder ID) …': 'Search member (name or ID) …', '⏹ Alles stoppen': '⏹ Stop everything', '1. Wen pranken?': '1. Who gets pranked?',
@@ -359,7 +327,6 @@
       'Gerade ist niemand in einem Sprachkanal. Such nach einem Namen.': 'Nobody is in a voice channel right now. Search for a name.', 'Noch niemand ausgewählt': 'Nobody chosen yet',
       'Stoppen': 'Stop', 'Nichts aktiv.': 'Nothing active.', 'Kanal wählen …': 'Choose channel …', '(automatisch)': '(automatic)', 'Person wählen …': 'Choose person …', 'Ausführen': 'Run',
       'Bot mit allen Rechten neu einladen': 'Invite the bot again with all permissions', 'Wähle oben zuerst ein Mitglied.': 'Choose a member above first.',
-      // prank catalog (from the bot)
       'Sprachkanal': 'Voice channel', 'Perma-Disconnect': 'Perma-disconnect', 'Sobald er einem Sprachkanal beitritt, fliegt er wieder raus. Immer wieder, bis du stoppst.': 'As soon as they join a voice channel, they get kicked out again. Again and again, until you stop.',
       'Rauswurf': 'Kick out', 'nach 3 Sekunden': 'after 3 seconds', 'nach 10 Sekunden': 'after 10 seconds', 'nach 30 Sekunden': 'after 30 seconds', 'zufällig nach 2–20 Sekunden': 'randomly after 2–20 seconds',
       'Voice-Roulette': 'Voice roulette', 'Bei jedem Beitritt wird gewürfelt: mit der gewählten Wahrscheinlichkeit fliegt er sofort wieder raus.': 'Every join rolls the dice: with the chosen chance they get kicked right away.',
@@ -399,7 +366,6 @@
       'Der Bot pranked sich nicht selbst.': 'The bot does not prank itself.', 'Braucht den „Message Content Intent“ (Developer Portal → Bot).': 'Needs the “Message Content Intent” (Developer Portal → Bot).',
       'Dieser Bot bekommt keine Nachrichten mit.': 'This bot does not receive messages.',
 
-      /* messages from the bot's backend */
       'Adresse fehlt.': 'Address missing.', 'Bitte bestätigen.': 'Please confirm.',
       'Bitte einen Nachrichtenlink von diesem Server einfügen (Rechtsklick → Link kopieren).': 'Please paste a message link from this server (right-click → Copy Message Link).',
       'Bitte einen Textkanal wählen.': 'Please choose a text channel.', 'Dich selbst kannst du nicht sperren.': 'You cannot block yourself.', 'Die Nachricht ist leer.': 'The message is empty.',
@@ -415,7 +381,6 @@
       'Interner Fehler': 'Internal error', 'Fehler': 'Error',
     },
 
-    // texts with numbers or names in them
     rules: [
       [/^gerade eben$/, 'just now'],
       [/^vor (\d+) Min\.$/, '$1 min ago'], [/^vor (\d+) Std\.$/, '$1 h ago'], [/^vor (\d+) Tagen$/, '$1 days ago'], [/^vor 3 Jahren$/, '3 years ago'],
@@ -453,11 +418,9 @@
       [/^Dem Bot fehlt das Recht: (.+)$/, (a) => `The bot lacks the permission: ${T(a)}`], [/^(.+): erledigt$/, '$1: done'], [/^bei (.+)$/, 'on $1'], [/^(.+) läuft(.*)$/, '$1 running$2'],
       [/^(\d+) Sekunden$/, '$1 seconds'], [/^(\d+) Minuten?$/, (n) => `${n} minute${n === '1' ? '' : 's'}`], [/^(.+) fehlt\.$/, (a) => `${T(a)} missing.`],
       [/^Link abgelaufen \(galt bis (.+)\)\. Hol dir mit \/aio einen neuen\.$/, 'Link expired (was valid until $1). Get a new one with /aio.'],
-      // activity log (written by the bot in German)
       [/^hat „(.+)“ gespeichert$/, 'saved “$1”'], [/^hat eine Nachricht in #(.+) (gesendet|bearbeitet)$/, (c, v) => `${v === 'gesendet' ? 'sent' : 'edited'} a message in #${c}`],
       [/^hat alle XP zurückgesetzt$/, 'reset all XP'], [/^hat das Ticket-Panel veröffentlicht$/, 'published the ticket panel'], [/^hat ein Rollen-Panel veröffentlicht$/, 'published a role panel'],
       [/^hat Fall #(\d+) entfernt$/, 'removed case #$1'], [/^hat das Gewinnspiel „(.+)“ gestartet$/, 'started the giveaway “$1”'], [/^hat die XP von (.+) auf (\d+) gesetzt$/, 'set the XP of $1 to $2'],
-      // last: "a · b" where both parts are known texts
       [/^(.+?) · (.+)$/, (a, b) => { const x = T(a); const y = T(b); return x === a && y === b ? undefined : `${x} · ${y}`; }],
     ],
   };

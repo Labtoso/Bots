@@ -1,10 +1,3 @@
-# AIO bot installer for Windows. No extra rights needed.
-#
-#   irm https://bot.labtoso.de/AIO/install.ps1 | iex
-#
-# Installs (or updates) the bot to %LOCALAPPDATA%\AIO with its own portable Node.js,
-# asks for the bot token, opens the invite link, adds Start menu, desktop and autostart
-# shortcuts and starts the bot. It updates itself every 15 minutes; running this again also updates.
 param(
   [string]$Token = $env:AIO_TOKEN,
   [string]$Dir = (Join-Path $env:LOCALAPPDATA 'AIO'),
@@ -28,12 +21,10 @@ if (Test-Path (Join-Path $env:LOCALAPPDATA 'Msik\.env')) { Say 'Msik music bot f
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 $envFile = Join-Path $Dir '.env'
 
-# ---------- stop a running instance ----------
 Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -like "$Dir*" } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
-# ---------- token ----------
 $haveToken = (Test-Path $envFile) -and (Select-String -Path $envFile -Pattern '^DISCORD_TOKEN=.+' -Quiet)
 $appId = $null
 while ($true) {
@@ -60,7 +51,6 @@ while ($true) {
   }
 }
 
-# ---------- Node.js (portable) ----------
 $nodeDir = Join-Path $Dir 'node'
 $node = Join-Path $nodeDir 'node.exe'
 if (-not (Test-Path $node)) {
@@ -75,7 +65,6 @@ if (-not (Test-Path $node)) {
   Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# ---------- bot files ----------
 Say 'Downloading AIO'
 $sha = $null
 try { $sha = (Invoke-RestMethod -Uri 'https://api.github.com/repos/Labtoso/Bots/commits/AIO' -Headers @{ 'User-Agent' = 'aio-installer' }).sha } catch { }
@@ -96,7 +85,6 @@ Push-Location $Dir
 if ($LASTEXITCODE -ne 0) { Pop-Location; Fail 'npm install failed.' }
 Pop-Location
 
-# ---------- settings ----------
 if (-not (Test-Path $envFile)) { Copy-Item (Join-Path $Dir '.env.example') $envFile }
 $lines = New-Object System.Collections.Generic.List[string]
 foreach ($l in @(Get-Content $envFile)) { $lines.Add(($l -replace '^\uFEFF', '')) }
@@ -114,7 +102,6 @@ if (-not (Get-Env 'SESSION_SECRET')) { Set-Env 'SESSION_SECRET' (-join ((1..32) 
 if ($NoAutoUpdate) { Set-Env 'AUTO_UPDATE' '0' } elseif (-not (Get-Env 'AUTO_UPDATE')) { Set-Env 'AUTO_UPDATE' '1' }
 [IO.File]::WriteAllLines($envFile, $lines)
 
-# ---------- launcher + shortcuts ----------
 $launcher = Join-Path $Dir 'AIO.cmd'
 @"
 @echo off
@@ -153,7 +140,6 @@ if (-not $NoShortcuts) {
   Say 'Shortcuts created (Start menu, desktop, autostart)'
 }
 
-# ---------- invite ----------
 if ($appId) {
   $invite = "https://discord.com/oauth2/authorize?client_id=$appId&scope=bot+applications.commands&permissions=8"
   Say 'Opening the invite link, pick your server there'

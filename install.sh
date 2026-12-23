@@ -1,18 +1,5 @@
 #!/usr/bin/env bash
-# Msik installer for Linux (VPS or desktop). Installs or updates the bot as a systemd service.
-#
-#   curl -fsSL https://bot.labtoso.de/install.sh | sudo bash
-#
-# Options (all optional, the script asks for anything missing):
-#   --token TOKEN     Discord bot token
-#   --domain DOMAIN   API domain with HTTPS via Caddy (DNS A record must point to this server)
-#   --name NAME       name of this backend in the dashboard (default: hostname)
-#   --dir DIR         install directory (default: /opt/msik)
-#   --no-service      install only, do not create/start the systemd service
-#   --no-auto-update  do not install the update timer (default: checks GitHub every 15 minutes)
-#   --yes             do not ask, use defaults (tunnel instead of domain)
 set -euo pipefail
-# a host locale that this system does not have (e.g. via "pct exec") makes apt and perl very noisy
 export LANG=C.UTF-8 LC_ALL=C.UTF-8 LANGUAGE=
 
 REPO="https://github.com/Labtoso/Bots.git"
@@ -54,7 +41,6 @@ echo
 echo "  Msik music bot installer"
 echo
 
-# ---------- token ----------
 check_token() { # prints the bot name, or nothing when the token is wrong
   curl -fsS --max-time 10 -H "Authorization: Bot $1" https://discord.com/api/v10/users/@me 2>/dev/null | sed -n 's/.*"username": *"\([^"]*\)".*/\1/p'
 }
@@ -91,9 +77,6 @@ if [ -z "$SP_SECRET" ] && [ ! -f "$DIR/.env" ] && [ "$ASK" = 1 ]; then
   SP_SECRET="$(ask "Spotify Client secret (optional)")"
 fi
 
-# ---------- packages ----------
-# python3 makes yt-dlp start faster (no self-unpacking binary), make/g++ let the fast native
-# Opus encoder build when there is no ready-made one for this system
 need=""
 for b in git curl ffmpeg python3 make; do command -v "$b" >/dev/null || need="$need $b"; done
 command -v g++ >/dev/null || need="$need g++"
@@ -120,7 +103,6 @@ if [ "$(node_major)" -lt 20 ]; then
   fi
 fi
 
-# ---------- code ----------
 say "Getting Msik"
 if [ -d "$DIR/.git" ]; then
   git -c safe.directory="$DIR" -C "$DIR" fetch -q --depth 1 origin "$BRANCH"
@@ -135,7 +117,6 @@ cd "$DIR"
 say "Installing dependencies"
 npm ci --omit=dev --no-audit --no-fund --loglevel=error
 
-# ---------- settings ----------
 [ -f .env ] || cp .env.example .env
 setenv() { # setenv KEY VALUE
   if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi
@@ -144,7 +125,6 @@ setenv() { # setenv KEY VALUE
 [ -n "$SP_ID" ] && setenv SPOTIFY_CLIENT_ID "$SP_ID"
 [ -n "$SP_SECRET" ] && setenv SPOTIFY_CLIENT_SECRET "$SP_SECRET"
 grep -q '^BACKEND_NAME=.\+' .env || setenv BACKEND_NAME "$NAME"
-# auto updates: an explicit option wins, otherwise keep what this install had (default on)
 if [ -z "$AUTOUPDATE" ]; then
   AUTOUPDATE="$(sed -n 's/^AUTO_UPDATE=//p' .env | tail -1)"
   [ -n "$AUTOUPDATE" ] || { [ -f /etc/systemd/system/msik.service ] && ! systemctl is-enabled -q msik-update.timer 2>/dev/null && AUTOUPDATE=0; } || true
@@ -187,7 +167,6 @@ id msik >/dev/null 2>&1 || useradd --system --home "$DIR" --shell /usr/sbin/nolo
 chown -R msik:msik "$DIR"
 chmod 600 .env
 
-# ---------- service ----------
 if [ "$SERVICE" = 1 ] && command -v systemctl >/dev/null && [ -d /run/systemd/system ]; then
   sed "s|/opt/msik|$DIR|g" deploy/msik.service > /etc/systemd/system/msik.service
   if [ "$AUTOUPDATE" = 1 ]; then

@@ -1,4 +1,3 @@
-/* Prank tab, used by the Msik dashboard and the AIO panel. The server only answers the one account it is meant for. */
 (function () {
   const css = `
 .pk { display: grid; gap: 16px; }
@@ -54,10 +53,6 @@
     return m >= 60 ? `noch ${Math.floor(m / 60)} h ${m % 60} min` : `noch ${m} min`;
   };
 
-  /**
-   * mount(root, { api, toast }) - api(path, { method, body }) returns parsed JSON or throws an Error with the message.
-   * Returns a function that stops the auto refresh.
-   */
   function mount(root, { api, toast = () => {} }) {
     if (!document.getElementById('pk-css')) document.head.append(el('style', { id: 'pk-css' }, css));
     let data = null; let target = null; let people = []; let timer = null; let dead = false;

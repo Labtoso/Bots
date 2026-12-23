@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# All Labtoso bots on Proxmox VE: Msik music bot and AIO bot together in one container called "Bots".
-# Run in the Proxmox host shell (Datacenter -> your node -> Shell) as root:
-#
-#   bash -c "$(curl -fsSL https://bot.labtoso.de/all/proxmox.sh)"
-#
-# First run: creates the Msik container, then installs AIO into the same container and names it "Bots".
-# Run it again: updates both bots without questions and prints all links again.
 set -uo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Please run this as root in the Proxmox host shell."; exit 1; }
 command -v pct >/dev/null || { echo "This is not a Proxmox VE host. Run it in the shell of your Proxmox node."; exit 1; }

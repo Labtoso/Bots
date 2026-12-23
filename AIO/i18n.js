@@ -1,15 +1,10 @@
-/*
- * Panel languages. The panel is written in German; every other language is a file in lang/
- * that maps German text to its translation (lang/en.js). The default is English.
- * Switch in the gear menu, or add a language: copy lang/en.js, translate, add it to index.html.
- */
 (function () {
   'use strict';
   const LANGS = window.AIO_LANGS || (window.AIO_LANGS = {});
   LANGS.de = LANGS.de || { name: 'Deutsch', locale: 'de-DE', native: true };
   const DEFAULT = 'en';
   let lang = DEFAULT;
-  try { const v = JSON.parse(localStorage.getItem('aio.lang')); if (v && LANGS[v]) lang = v; } catch { /* private mode */ }
+  try { const v = JSON.parse(localStorage.getItem('aio.lang')); if (v && LANGS[v]) lang = v; } catch { }
   if (!LANGS[lang]) lang = 'de';
   const dict = LANGS[lang].native ? null : LANGS[lang];
   document.documentElement.lang = lang;
@@ -31,7 +26,6 @@
     return t === undefined ? s : m[1] + t + m[3];
   }
 
-  // user content and the Discord preview stay as they are
   const SKIP = 'script,style,[data-noi18n],.dc .txt,.dc .embed,.dc .buttons,.dc .who > :not(time),.chip,#serverName,#botName';
   const ATTRS = ['title', 'placeholder', 'aria-label'];
   function attrs(el) {
@@ -74,6 +68,6 @@
   window.i18n = {
     lang, tr, locale: LANGS[lang].locale || 'en-GB',
     list: () => Object.entries(LANGS).map(([code, l]) => ({ code, name: l.name })),
-    set(code) { try { localStorage.setItem('aio.lang', JSON.stringify(code)); } catch { /* ignore */ } location.reload(); },
+    set(code) { try { localStorage.setItem('aio.lang', JSON.stringify(code)); } catch { } location.reload(); },
   };
 }());

@@ -1,5 +1,3 @@
-# Removes AIO from this PC (files, shortcuts, autostart).
-#   irm https://bot.labtoso.de/AIO/uninstall.ps1 | iex
 $ErrorActionPreference = 'SilentlyContinue'
 $Dir = Join-Path $env:LOCALAPPDATA 'AIO'
 Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" |

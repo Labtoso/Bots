@@ -1,11 +1,9 @@
-/* AIO panel: talks to the bot API that /aio links to. */
 'use strict';
 
-/* ---------- small helpers ---------- */
 const $ = (id) => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(`aio.${k}`); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(`aio.${k}`, JSON.stringify(v)); } catch { /* private mode */ } },
+  set(k, v) { try { localStorage.setItem(`aio.${k}`, JSON.stringify(v)); } catch { } },
 };
 function h(tag, attrs, ...kids) {
   const [t, ...cls] = tag.split('.');
@@ -87,7 +85,6 @@ function toast(text, err = false) {
   toastTimer = setTimeout(() => t.remove(), err ? 6000 : 2800);
 }
 
-/* ---------- backends + session from the /aio link ---------- */
 const norm = (u) => String(u || '').trim().replace(/\/+$/, '');
 let backends = store.get('backends', []);
 let activeApi = store.get('active', backends[0]?.api || null);
@@ -125,7 +122,7 @@ async function loadPresetBackends() {
     }
     if (!activeApi && backends[0]) activeApi = backends[0].api;
     saveBackends();
-  } catch { /* optional */ }
+  } catch { }
 }
 
 const health = new Map();
@@ -143,7 +140,7 @@ function renderBackends() {
   list.replaceChildren(...backends.map((b) => {
     const hh = health.get(b.api);
     let host = b.api;
-    try { host = new URL(b.api).host; } catch { /* keep */ }
+    try { host = new URL(b.api).host; } catch { }
     return h('li', { class: b.api === activeApi ? 'active' : '' },
       h('span.dot', { class: hh ? (hh.ok ? 'on' : 'off') : '' }),
       h('button.bk', { type: 'button', title: b.api, onclick: () => { activeApi = b.api; saveBackends(); boot(); } },
@@ -197,7 +194,6 @@ async function api(path, { method = 'GET', body } = {}) {
 }
 const tryApi = async (...a) => { try { return await api(...a); } catch (e) { toast(e.message, true); throw e; } };
 
-/* ---------- app state ---------- */
 const S = { me: null, guild: null, bot: null, cfg: null, saved: {}, info: { channels: [], roles: [], emojis: [] }, page: 'overview', missing: [] };
 
 function showGate(kind) {
@@ -268,8 +264,7 @@ function setBotHeader() {
   document.title = `${name} · ${S.guild?.name || 'Panel'}`;
 }
 
-/* ---------- dirty state + save bar ---------- */
-let current = null; // current page definition
+let current = null;
 const dirtyMods = () => (current?.mods || []).filter((m) => JSON.stringify(S.cfg[m]) !== S.saved[m]);
 function changed() { $('savebar').classList.toggle('show', dirtyMods().length > 0); }
 async function saveNow() {
@@ -300,7 +295,6 @@ $('discard').onclick = () => { for (const m of current?.mods || []) S.cfg[m] = J
 window.addEventListener('beforeunload', (e) => { if (dirtyMods().length) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && dirtyMods().length) { e.preventDefault(); saveNow(); } });
 
-/* ---------- form controls (bound to obj[key]) ---------- */
 function field(label, control, hint) {
   return h('div.field', label ? h('label', label) : null, control, hint ? h('p.hint', hint) : null);
 }
@@ -420,7 +414,6 @@ function strList(obj, key, { ph = '' } = {}) {
   return ta;
 }
 
-/** Picks one member by name or ID: obj[key] = id, obj[nameKey] = display name. */
 function memberPick(obj, key, nameKey = 'name', onpick) {
   const box = h('div.pop-list');
   const input = h('input', { type: 'text', value: obj[nameKey] || obj[key] || '', placeholder: 'Name oder ID suchen …' });
@@ -439,7 +432,6 @@ function memberPick(obj, key, nameKey = 'name', onpick) {
   return h('div', { style: 'position:relative' }, input, box);
 }
 
-/** Editor for an array of objects. */
 function listEditor(obj, key, { title, sum, add, render, addLabel = 'Hinzufügen', max = 100, empty = 'Noch nichts angelegt.', openNew = true }) {
   const wrap = h('div');
   const openSet = new Set();
@@ -467,10 +459,8 @@ function listEditor(obj, key, { title, sum, add, render, addLabel = 'Hinzufügen
   draw();
   return wrap;
 }
-/** Re-calls `update` whenever an input inside `el` changes (for list titles). */
 const live = (el, update) => { el.addEventListener('input', update); el.addEventListener('change', update); return el; };
 
-/* ---------- Discord-like preview ---------- */
 function sampleVars(extra = {}) {
   return {
     user: `@${S.me?.name || 'Max'}`, 'user.mention': `@${S.me?.name || 'Max'}`, 'user.name': S.me?.name || 'Max', 'user.username': (S.me?.name || 'max').toLowerCase(),
@@ -543,7 +533,6 @@ function preview(msg, { vars = sampleVars(), buttons = [] } = {}) {
 const EMPTY_EMBED = () => ({ enabled: false, profile: '', color: '', author: { name: '', icon: '', url: '' }, title: '', url: '', description: '', fields: [], thumbnail: '', image: '', footer: { text: '', icon: '' }, timestamp: false });
 const BASE_VARS = ['user', 'user.name', 'user.avatar', 'server', 'members'];
 
-/* ---------- JSON (Discord API format, like Discohook) <-> editor format ---------- */
 const colorHex = (n) => (typeof n === 'number' && n >= 0 ? `#${n.toString(16).padStart(6, '0')}` : (/^#?[0-9a-f]{6}$/i.test(n || '') ? `#${String(n).replace('#', '')}` : ''));
 function embedToApi(e) {
   const o = {};
@@ -574,10 +563,9 @@ function messageToJson(m) {
   const embeds = [...(m.embed?.enabled ? [m.embed] : []), ...(m.embeds || [])].map(embedToApi);
   return JSON.stringify({ content: m.content || '', embeds }, null, 2);
 }
-/** Reads Discord / Discohook JSON into the message (in place). Returns warnings; throws on errors. */
 function messageFromJson(m, src) {
   let d = JSON.parse(src);
-  if (Array.isArray(d?.messages)) d = d.messages[0]?.data || {}; // Discohook export
+  if (Array.isArray(d?.messages)) d = d.messages[0]?.data || {};
   if (d?.data && (d.data.embeds || d.data.content !== undefined)) d = d.data;
   if (Array.isArray(d)) d = { embeds: d };
   if (!d || typeof d !== 'object') throw new Error('Erwartet wird ein Objekt mit "content" und/oder "embeds".');
@@ -601,7 +589,6 @@ function messageFromJson(m, src) {
   return warn;
 }
 
-/** Text + embed editor with live preview. obj[key] = { content, embed, embeds? } */
 function messageEditor(obj, key, { vars = BASE_VARS, buttons = null, compact = false, sample = {} } = {}) {
   const m = obj[key] || (obj[key] = { content: '', embed: EMPTY_EMBED() });
   if (!m.embed) m.embed = EMPTY_EMBED();
@@ -696,7 +683,6 @@ function messageEditor(obj, key, { vars = BASE_VARS, buttons = null, compact = f
   return wrap;
 }
 
-/* ---------- navigation ---------- */
 const PAGES = [];
 const page = (def) => PAGES.push(def);
 function renderNav() {
@@ -748,7 +734,6 @@ function rerender() {
   root.append(head);
   const missing = (p.mods || []).filter((m) => !S.cfg[m]);
   if (missing.length) {
-    // the panel is newer than the bot: the module only exists after the bot's next update
     root.append(h('div.notice', 'Dieses Modul kennt dein Bot noch nicht. Er aktualisiert sich alle 15 Minuten von selbst, danach Seite neu laden. Schneller geht es mit einem Neustart des Bots.'));
     return;
   }
@@ -756,7 +741,6 @@ function rerender() {
 }
 $('menuBtn').onclick = () => { closeSettings(); document.body.classList.toggle('nav-open'); };
 document.addEventListener('click', (e) => { if (document.body.classList.contains('nav-open') && !e.target.closest('nav.side') && !e.target.closest('#menuBtn')) document.body.classList.remove('nav-open'); });
-/** Menu while there is no session (no panel link yet): backends, guide, all bots. */
 function renderGateNav() {
   const close = () => document.body.classList.remove('nav-open');
   $('gateNav').replaceChildren(
@@ -767,7 +751,6 @@ function renderGateNav() {
   );
 }
 
-/* ---------- gear: accent colour ---------- */
 const ACCENTS = ['alpine', 'titan', 'rose', 'starlight', 'bordeaux'];
 function applyAccent(a) {
   if (!ACCENTS.includes(a)) a = 'alpine';
@@ -786,7 +769,6 @@ document.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () =
 document.addEventListener('click', (e) => { if (!$('settingsPop').hidden && !e.target.closest('#settingsPop')) closeSettings(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSettings(); document.body.classList.remove('nav-open'); } });
 applyAccent(store.get('accent', 'alpine'));
-// language: English by default, German or any file in lang/ with one click
 if (window.i18n) {
   $('langs').replaceChildren(...window.i18n.list().map((l) => h('button', { type: 'button', class: l.code === window.i18n.lang ? 'on' : '', onclick: () => { if (l.code !== window.i18n.lang) window.i18n.set(l.code); } }, l.name)));
 }
@@ -794,7 +776,6 @@ if (window.i18n) {
 const card = (title, hint, ...kids) => h('div.card', title ? h('h3', title) : null, hint ? h('p.hint', hint) : null, ...kids);
 const ACTIONS = [['delete', 'Nur löschen'], ['warn', 'Löschen + verwarnen'], ['timeout', 'Löschen + Timeout'], ['kick', 'Löschen + kicken'], ['ban', 'Löschen + bannen']];
 
-/** Avatar, banner and bio of the bot only on this server (Discord server profile). */
 async function serverProfileCard() {
   const p = await api('/api/guild/profile').catch(() => null);
   if (!p) return h('span');
@@ -836,7 +817,6 @@ async function serverProfileCard() {
     } }, 'Server-Profil speichern')));
 }
 
-/* =================== pages =================== */
 
 page({
   id: 'overview', title: 'Übersicht', icon: 'home', group: null,
@@ -1334,7 +1314,6 @@ page({
   },
 });
 
-/* ---------- minecraft ---------- */
 function timeline(events, from, to) {
   const bar = h('div.timeline');
   const span = to - from;
@@ -1444,7 +1423,6 @@ page({
   },
 });
 
-/* ---------- social ---------- */
 const FEEDS = [['youtube', 'YouTube'], ['twitch', 'Twitch'], ['kick', 'Kick'], ['reddit', 'Reddit'], ['bluesky', 'Bluesky'], ['rss', 'RSS / Webseite']];
 const FEED_PH = { youtube: '@kanal oder Kanal-Link', twitch: 'kanalname', kick: 'kanalname', reddit: 'subreddit', bluesky: 'name.bsky.social', rss: 'https://…/feed.xml' };
 page({
@@ -1587,7 +1565,6 @@ page({
   },
 });
 
-/* ---------- server tools ---------- */
 page({
   id: 'tickets', title: 'Tickets', icon: 'ticket', group: 'Server', mods: ['tickets'], short: 'Support-Tickets per Button',
   desc: 'Mitglieder öffnen per Button ein privates Ticket. Beim Schließen bekommt der Log-Kanal und das Mitglied den Verlauf als Datei.',
@@ -1701,7 +1678,7 @@ for (const kind of ['bugs', 'suggestions']) {
           const keyEl = h('code', { style: 'word-break:break-all' }, k.key);
           const ex = `curl -s -H "X-AIO-Key: ${k.key}" "${k.url || '<backend>'}/claude/posts?status=new,dev"`;
           root.append(card('Zugriff für Claude', 'Damit kann Claude die Posts lesen und den Status setzen, z. B. wenn du sagst: „Schau in den Bot und fix die neuesten Bugs.“ Nur du siehst das.',
-            h('div.cmd', { style: 'margin-top:6px' }, keyEl, h('button.btn.sm', { type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(k.key); toast('Kopiert'); } catch { /* ignore */ } } }, 'Kopieren')),
+            h('div.cmd', { style: 'margin-top:6px' }, keyEl, h('button.btn.sm', { type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(k.key); toast('Kopiert'); } catch { } } }, 'Kopieren')),
             h('p.hint', { style: 'margin-top:10px' }, 'Abfragen:'), h('div.cmd', h('code', ex)),
             h('p.hint', `Status setzen: POST ${k.url || '<backend>'}/claude/posts/<server>/${kind}/<id>/status mit {"status":"dev"} oder {"status":"done","note":"…"}.`),
             h('div.row', { style: 'margin-top:10px' }, h('button.btn.sm.danger', { type: 'button', onclick: async () => {
@@ -1870,10 +1847,9 @@ page({
   },
 });
 
-/* ---------- guide ---------- */
 function guide() {
   const os = S.guideOs || (/Linux|X11/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? 'linux' : 'win');
-  const copy = (txt) => h('div.cmd', h('code', txt), h('button.btn.sm', { type: 'button', onclick: async (e) => { try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Kopiert'; } catch { /* ignore */ } } }, 'Kopieren'));
+  const copy = (txt) => h('div.cmd', h('code', txt), h('button.btn.sm', { type: 'button', onclick: async (e) => { try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Kopiert'; } catch { } } }, 'Kopieren'));
   const panes = {
     win: [copy('irm https://bot.labtoso.de/AIO/install.ps1 | iex'), h('p', h('a.btn.primary', { href: 'Install.bat', download: 'AIO-Install.bat' }, 'Install.bat herunterladen'), ' oder den Befehl in PowerShell einfügen. Keine extra Rechte nötig, Node.js ist dabei. Startet mit Windows und aktualisiert sich alle 15 Minuten selbst.')],
     linux: [copy('curl -fsSL https://bot.labtoso.de/AIO/install.sh | sudo bash'), h('p.muted', 'Debian, Ubuntu oder Fedora. Mit eigener Domain gibt es HTTPS über Caddy, sonst einen Cloudflare-Tunnel. Läuft als Dienst „aio“ und aktualisiert sich alle 15 Minuten selbst.')],
@@ -1901,7 +1877,6 @@ function openGuideStandalone() {
   root.replaceChildren(h('div.page-head', h('div', h('h1', 'Anleitung'), h('p', 'Bot anlegen, installieren und einrichten.'))), ...guide());
 }
 
-/* ---------- start ---------- */
 (async () => {
   await loadPresetBackends();
   boot();
