@@ -1,30 +1,30 @@
 /* Labtoso Bots V2 look. Loaded after each page's own style.css (start page, Msik, AIO).
    Only overrides looks, never ids or behaviour. */
 :root {
-  --bg: #090a0f;
-  --panel: #12141b;
-  --panel-2: #181b24;
+  --bg: #0e0d0c;
+  --panel: #171614;
+  --panel-2: #1f1d1a;
   --line: rgba(255, 255, 255, .075);
   --line-strong: rgba(255, 255, 255, .13);
   --hover: rgba(255, 255, 255, .06);
-  --text: #eef0f5;
-  --muted: #8d95a8;
+  --text: #f2eee7;
+  --muted: #a39a8e;
   --r-ctl: 10px;
   --r-card: 14px;
   --r-panel: 20px;
-  --glass: rgba(18, 20, 27, .72);
+  --glass: rgba(20, 19, 17, .78);
   --shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 12px 40px -18px rgba(0, 0, 0, .7);
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 
 html {
   background:
-    radial-gradient(1100px 600px at -10% -20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
-    radial-gradient(900px 600px at 110% 120%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    radial-gradient(1100px 600px at -10% -20%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%),
+    radial-gradient(900px 600px at 110% 120%, color-mix(in srgb, var(--accent) 3%, transparent), transparent 60%),
     var(--bg);
   background-attachment: fixed; min-height: 100%;
 }
-body { background: transparent !important; letter-spacing: -.003em; }
+body { background: transparent !important; letter-spacing: 0; font-family: Karla, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
 ::selection { background: color-mix(in srgb, var(--accent) 40%, transparent); }
 
 /* thin scrollbars */
@@ -42,7 +42,7 @@ body { background: transparent !important; letter-spacing: -.003em; }
   border-bottom: 1px solid var(--line);
 }
 .brand { letter-spacing: -.01em; font-weight: 700; }
-.brand .logo { overflow: visible; filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.brand .logo { overflow: visible;  }
 .server { background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 4px; }
 .server img { border-radius: 50% !important; }
 
@@ -65,11 +65,11 @@ body { background: transparent !important; letter-spacing: -.003em; }
 .btn:active { transform: translateY(1px); }
 .btn.ghost { background: transparent; }
 .btn.primary {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent));
+  background: var(--accent);
   border-color: transparent; color: #fff;
-  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--accent) 70%, transparent), 0 1px 0 rgba(255, 255, 255, .25) inset;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset;
 }
-.btn.primary:hover { filter: brightness(1.08); box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--accent) 80%, transparent), 0 1px 0 rgba(255, 255, 255, .25) inset; }
+.btn.primary:hover { filter: brightness(1.08); box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset; }
 .btn.danger { color: #fca5a5; }
 .btn.danger:hover { background: rgba(239, 68, 68, .14); border-color: rgba(239, 68, 68, .4); }
 .icon-btn { border-radius: var(--r-ctl); transition: background .15s var(--ease), color .15s var(--ease), transform .15s var(--ease); }
@@ -87,10 +87,10 @@ input:focus, select:focus, textarea:focus {
 }
 .switch .track { transition: background .2s var(--ease); }
 .switch .track::after { box-shadow: 0 1px 3px rgba(0, 0, 0, .4); transition: transform .2s var(--ease); }
-.switch input:checked + .track { box-shadow: 0 0 12px -2px color-mix(in srgb, var(--accent) 70%, transparent); }
+
 
 /* side navigation (Msik .snav, AIO nav.side) */
-.snav, nav.side { background: rgba(10, 11, 16, .45); border-right: 1px solid var(--line); }
+.snav, nav.side { background: rgba(14, 13, 12, .5); border-right: 1px solid var(--line); }
 .snav button, nav.side button { position: relative; border-radius: var(--r-ctl); transition: background .15s var(--ease), color .15s var(--ease); }
 .snav button.on, nav.side button.on {
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
@@ -98,20 +98,20 @@ input:focus, select:focus, textarea:focus {
 }
 .snav button.on::before, nav.side button.on::before {
   content: ""; position: absolute; left: -8px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0;
-  background: var(--accent); box-shadow: 0 0 10px var(--accent);
+  background: var(--accent);
 }
 .snav h4, nav.side h4 { letter-spacing: .09em; opacity: .8; }
 
 /* popups, modals, toasts */
 .modal, .drawer, .settings-pop, .pop {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01)), #12141b !important;
+  background: #1a1917 !important;
   border: 1px solid var(--line-strong) !important;
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8) !important;
 }
 .modal { border-radius: var(--r-panel) !important; animation: v2-pop .22s var(--ease); }
 .modal-bg, .drawer-bg { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .toast {
-  background: rgba(20, 22, 30, .92) !important; border: 1px solid var(--line-strong) !important;
+  background: rgba(26, 25, 23, .94) !important; border: 1px solid var(--line-strong) !important;
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-radius: 999px !important;
   box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .7) !important; animation: v2-pop .2s var(--ease);
 }
@@ -120,7 +120,7 @@ input:focus, select:focus, textarea:focus {
 
 /* gate / connect screen */
 .gate { animation: v2-in .35s var(--ease); }
-.gate > .logo, .gate > img { overflow: visible; filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.gate > .logo, .gate > img { overflow: visible; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .45)); }
 .connect-paste { display: flex; gap: 8px; width: 100%; max-width: 460px; margin: 6px auto 14px; }
 .connect-paste input { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); padding: 9px 12px; color: var(--text); }
 .connect-steps { display: grid; gap: 8px; text-align: left; width: 100%; max-width: 460px; margin: 14px auto 4px; padding: 0; list-style: none; counter-reset: s; }
@@ -138,3 +138,6 @@ button:disabled, .btn:disabled, [aria-disabled=true] { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* brand names in handwriting */
+.brand span { font-family: Caveat, cursive; font-size: 24px; font-weight: 700; letter-spacing: .01em; padding-right: 6px; line-height: 1.2; overflow: visible !important; }

@@ -1174,7 +1174,7 @@ function applyLang() {
   if (!$('help').hidden) renderHelp();
   if (state) render(state, true);
 }
-const ACCENTS = { blue: '#3b82f6', green: '#22c55e', purple: '#8b5cf6' };
+const ACCENTS = { orange: '#d9773a', green: '#4f9d69', red: '#c9524a' };
 function markSwatches() {
   const a = document.body.dataset.accent;
   document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('active', b.dataset.accent === a));
@@ -1185,11 +1185,11 @@ function setAccent(a) {
   applyAccent(a);
 }
 function applyAccent(a) {
-  if (!ACCENTS[a]) a = 'blue';
+  if (!ACCENTS[a]) a = 'orange';
   document.body.dataset.accent = a;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0f1115');
   markSwatches();
-  const c = { blue: '#3b82f6', green: '#22c55e', purple: '#8b5cf6' }[a];
+  const c = ACCENTS[a];
   document.querySelector('link[rel=icon]').href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${c}"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" fill="#fff"/></svg>`)}`;
 }
 function openDrawer(open) {
@@ -1212,7 +1212,7 @@ function toast(msg, err = false) {
 
 /* ---------- tutorial ---------- */
 const README = 'https://github.com/Labtoso/Bots/tree/Msik#readme';
-const SW = '<div class="help-swatches"><button class="sw" data-accent="blue" style="--c:#3b82f6"></button><button class="sw" data-accent="green" style="--c:#22c55e"></button><button class="sw" data-accent="purple" style="--c:#8b5cf6"></button></div>';
+const SW = '<div class="help-swatches"><button class="sw" data-accent="orange" style="--c:#d9773a"></button><button class="sw" data-accent="green" style="--c:#4f9d69"></button><button class="sw" data-accent="red" style="--c:#c9524a"></button></div>';
 const CMD = (c) => `<div class="cmd"><code>${c}</code><button class="btn sm copy" type="button" data-copy="${c}"></button></div>`;
 const GUIDE = {
   de: [
@@ -1575,7 +1575,7 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   updateEmpty();
 }));
 
-applyAccent(store.get('accent', 'blue'));
+applyAccent(store.get('accent', 'orange'));
 applyLang();
 loadPresetBackends().then(() => {
   renderBackends();

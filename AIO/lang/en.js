@@ -12,7 +12,7 @@
     texts: {
       /* header, gate, backends */
       'Menü': 'Menu', 'Einstellungen': 'Settings', 'Akzentfarbe': 'Accent colour', 'Sprache': 'Language',
-      'Violett': 'Violet', 'Blau': 'Blue', 'Grün': 'Green', 'Pink': 'Pink', 'Grau': 'Grey', 'Rot': 'Red',
+      'Violett': 'Violet', 'Orange': 'Orange', 'Sand': 'Sand', 'Blau': 'Blue', 'Grün': 'Green', 'Pink': 'Pink', 'Grau': 'Grey', 'Rot': 'Red',
       'Kein Panel-Link': 'No panel link',
       'Schreib': 'Type',
       'auf deinem Discord-Server. Der Link öffnet das Panel und verbindet das Backend automatisch.': 'on your Discord server. The link opens the panel and connects the backend automatically.',

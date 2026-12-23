@@ -769,10 +769,10 @@ function renderGateNav() {
 }
 
 /* ---------- gear: accent colour ---------- */
-const ACCENTS = ['violet', 'blue', 'green', 'pink'];
+const ACCENTS = ['green', 'orange', 'red', 'sand'];
 function applyAccent(a) {
-  if (!ACCENTS.includes(a)) a = 'violet';
-  if (a === 'violet') delete document.body.dataset.accent; else document.body.dataset.accent = a;
+  if (!ACCENTS.includes(a)) a = 'green';
+  if (a === 'green') delete document.body.dataset.accent; else document.body.dataset.accent = a;
   document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('active', b.dataset.accent === a));
 }
 function closeSettings() { $('settingsPop').hidden = true; $('gearBtn').setAttribute('aria-expanded', 'false'); }
@@ -786,7 +786,7 @@ $('gearBtn').onclick = (e) => {
 document.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => { store.set('accent', b.dataset.accent); applyAccent(b.dataset.accent); }));
 document.addEventListener('click', (e) => { if (!$('settingsPop').hidden && !e.target.closest('#settingsPop')) closeSettings(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSettings(); document.body.classList.remove('nav-open'); } });
-applyAccent(store.get('accent', 'violet'));
+applyAccent(store.get('accent', 'green'));
 // language: English by default, German or any file in lang/ with one click
 if (window.i18n) {
   $('langs').replaceChildren(...window.i18n.list().map((l) => h('button', { type: 'button', class: l.code === window.i18n.lang ? 'on' : '', onclick: () => { if (l.code !== window.i18n.lang) window.i18n.set(l.code); } }, l.name)));
