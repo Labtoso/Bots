@@ -117,12 +117,12 @@
 
 <main>
   <section class="hero">
-    <h1>Deine Discord-Bots.<br><em>Ein Klick</em> zum Panel.</h1>
+    <h1><span class="ln">Deine Discord-Bots.</span><span class="ln"><em>Ein Klick</em> zum Panel.</span></h1>
     <p>Msik spielt Musik, AIO kümmert sich um den Rest. In ein paar Minuten eingerichtet, gesteuert im Browser.</p>
     <div class="cta"><a class="btn primary" href="#setup">Jetzt einrichten</a><a class="btn" href="#connect">Ich hab schon einen Bot</a></div>
   </section>
 
-  <section class="bots">
+  <section class="reveal bots">
     <a class="bot card" href="Msik/" style="--c:var(--accent)">
       <header>
         <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" style="fill:var(--accent)"/><path d="M26 44a6 6 0 1 1-4-5.66V20l22-5v22a6 6 0 1 1-4-5.66V22.2l-14 3.2Z" fill="#fff"/></svg>
@@ -141,7 +141,7 @@
     </a>
   </section>
 
-  <section class="card wizard" id="setup">
+  <section class="reveal card wizard" id="setup">
     <h2>Einrichten in 4 Schritten</h2>
     <p class="muted">Wähl aus, was du willst. Der Befehl unten passt sich an.</p>
 
@@ -183,7 +183,7 @@
     </div>
   </section>
 
-  <section class="card wizard" id="connect">
+  <section class="reveal card wizard" id="connect">
     <h2>Verbinden</h2>
     <p class="muted">Der Bot läuft? Dann schreib auf deinem Server <code>/web</code> (Msik) oder <code>/aio</code> (AIO) und klick auf den Link. Du kannst ihn auch hier einfügen, er öffnet dann das richtige Panel.</p>
     <form class="paste" id="pasteForm" autocomplete="off">
@@ -193,7 +193,7 @@
     <div class="err" id="pasteErr" hidden>Das ist kein Panel-Link. Er sieht so aus: bot.labtoso.de/Msik/#api=…&amp;t=…</div>
   </section>
 
-  <section class="card faq">
+  <section class="reveal card faq">
     <details><summary>Updates?</summary><p>Linux und Proxmox aktualisieren sich alle 15 Minuten selbst, ohne laufende Musik zu unterbrechen. Unter Windows den Installer einfach nochmal starten. Einstellungen und Token bleiben immer erhalten.</p></details>
     <details><summary>Linux: HTTPS und Domain</summary><p>Debian, Ubuntu oder Fedora. Mit eigener Domain richtet der Installer HTTPS über Caddy ein, sonst gibt es einen Cloudflare-Tunnel. Die Bots laufen als Dienste <code>msik</code> und <code>aio</code>.</p></details>
     <details><summary>Proxmox: was passiert genau?</summary><p>In der Shell der Proxmox-Node einfügen. Es legt einen Debian-LXC-Container an (Standard: 2 Kerne, 1 GB RAM, 6 GB, DHCP), „Erweitert“ lässt dich alles einstellen. AIO kommt in denselben Container wie Msik, der heißt dann „Bots“. Backend-Adressen und Einladungslinks stehen am Ende in der Shell und beim Container unter Übersicht → Notizen. Nochmal ausführen aktualisiert ohne Rückfragen.</p></details>
@@ -219,6 +219,7 @@
       linux: `curl -fsSL ${BASE}${p}/install.sh | sudo bash`,
       proxmox: `bash -c "$(curl -fsSL ${BASE}${p}/proxmox.sh)"`,
     }[sel.os];
+    $('cmd').classList.remove('v2-swap'); void $('cmd').offsetWidth; $('cmd').classList.add('v2-swap');
     $('dlRow').hidden = sel.os !== 'win';
     $('dlBtn').href = BAT[sel.bot][0];
     $('dlBtn').setAttribute('download', BAT[sel.bot][1]);
@@ -276,5 +277,6 @@
   document.addEventListener('click', (e) => { if (!box.hidden && !box.contains(e.target)) toggle(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
 </script>
+<script src="v2.js" defer></script>
 </body>
 </html>
