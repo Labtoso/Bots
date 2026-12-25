@@ -72,6 +72,7 @@ const T = {
     upFor: 'läuft seit {t}', servers: 'Server', mem: 'Speicher', none: 'nichts',
     myPlaylists: 'Playlists', plNewPh: 'Neue Playlist', plCreate: 'Anlegen', plSaveQueue: 'Warteschlange als Playlist speichern',
     plEmpty: 'Noch keine Playlists. Leg oben eine an.', plTracksEmpty: 'Noch leer. Füg Songs über das Listen-Symbol bei Suche oder Warteschlange hinzu.',
+    suggTitle: 'Empfohlene Songs', suggSub: 'Passend zu den Titeln dieser Playlist', suggSubName: 'Passend zum Namen der Playlist', suggMore: 'Neu laden', suggLoading: 'Passende Songs werden gesucht …', suggNone: 'Gerade keine Vorschläge gefunden.', suggAdd: 'Hinzufügen',
     plPlay: 'Abspielen', plShuffle: 'Gemischt abspielen', plToQueue: 'An die Warteschlange hängen', plRename: 'Umbenennen', plDelete: 'Löschen',
     plDeleteAsk: 'Playlist „{n}“ wirklich löschen?', plRenameAsk: 'Neuer Name', plAddTo: 'Zu Playlist hinzufügen', plNew: '+ Neue Playlist',
     plAdded: 'Zu „{n}“ hinzugefügt', plCreated: 'Playlist „{n}“ angelegt', plSaved: 'Als „{n}“ gespeichert', plQueued: '{n} Titel angehängt',
@@ -124,6 +125,7 @@ const T = {
     upFor: 'up for {t}', servers: 'Servers', mem: 'Memory', none: 'nothing',
     myPlaylists: 'Playlists', plNewPh: 'New playlist', plCreate: 'Create', plSaveQueue: 'Save queue as playlist',
     plEmpty: 'No playlists yet. Create one above.', plTracksEmpty: 'Still empty. Add songs with the list icon in search or the queue.',
+    suggTitle: 'Recommended songs', suggSub: 'Based on the tracks in this playlist', suggSubName: 'Based on the playlist name', suggMore: 'Refresh', suggLoading: 'Looking for matching songs …', suggNone: 'No suggestions right now.', suggAdd: 'Add',
     plPlay: 'Play', plShuffle: 'Play shuffled', plToQueue: 'Append to the queue', plRename: 'Rename', plDelete: 'Delete',
     plDeleteAsk: 'Really delete playlist "{n}"?', plRenameAsk: 'New name', plAddTo: 'Add to playlist', plNew: '+ New playlist',
     plAdded: 'Added to "{n}"', plCreated: 'Playlist "{n}" created', plSaved: 'Saved as "{n}"', plQueued: 'Appended {n} tracks',
@@ -916,6 +918,8 @@ async function showPl(id) {
   try { openPl = await api(`/api/playlists/${id}`); } catch (e) { openPl = null; $('plDetail').hidden = true; $('plIndex').hidden = false; return; }
   $('plIndex').hidden = true; $('plDetail').hidden = false;
   renderPlDetail();
+  if (sugg.pid !== id || (!sugg.pool.length && !sugg.loading)) loadSugg();
+  else { sugg.pool = suggFresh(sugg.pool); renderSugg(); }
 }
 function renderPlDetail() {
   const p = openPl;
@@ -943,6 +947,85 @@ function renderPlDetail() {
   });
   $('plTracksEmpty').hidden = p.tracks.length > 0;
   $('plPlay').disabled = !p.tracks.length;
+}
+
+const SUGG_SHOW = 8;
+let sugg = { pid: null, round: 0, pool: [], loading: false, req: 0, based: 0 };
+const vidKey = (u) => String(u || '').match(/[?&]v=([\w-]{11})/)?.[1] || u;
+function suggFresh(list) {
+  const have = new Set((openPl?.tracks || []).map((x) => vidKey(x.url)));
+  return list.filter((x) => !have.has(vidKey(x.url)));
+}
+async function loadSugg({ more = false, silent = false } = {}) {
+  if (!openPl) return;
+  const pid = openPl.id;
+  if (!more) { sugg = { pid, round: sugg.pid === pid ? sugg.round + 1 : 0, pool: silent ? sugg.pool : [], loading: true, req: sugg.req + 1, based: openPl.tracks.length }; }
+  else { sugg.round += 1; sugg.req += 1; sugg.loading = !sugg.pool.length; }
+  const req = sugg.req;
+  renderSugg();
+  try {
+    const r = await api(`/api/playlists/${pid}/suggest?round=${sugg.round}`);
+    if (req !== sugg.req || openPl?.id !== pid) return;
+    const seen = new Set(sugg.pool.map((x) => vidKey(x.url)));
+    const add = (r.suggestions || []).filter((x) => !seen.has(vidKey(x.url)));
+    sugg.pool = suggFresh(more ? [...sugg.pool, ...add] : add);
+  } catch (e) {
+    if (req !== sugg.req) return;
+  }
+  sugg.loading = false;
+  renderSugg();
+}
+function renderSugg() {
+  const box = $('plSugg');
+  if (!openPl || sugg.pid !== openPl.id) { box.hidden = true; return; }
+  box.hidden = false;
+  $('plSuggSub').textContent = t(sugg.based ? 'suggSub' : 'suggSubName');
+  $('plSuggMore').disabled = sugg.loading;
+  const list = $('plSuggList');
+  const rows = sugg.pool.slice(0, SUGG_SHOW);
+  const keep = new Set(rows.map((x) => vidKey(x.url)));
+  for (const li of [...list.children]) if (!keep.has(li.dataset.k)) li.remove();
+  rows.forEach((tr, i) => {
+    const k = vidKey(tr.url);
+    let li = list.querySelector(`li[data-k="${CSS.escape(k)}"]`);
+    if (!li) {
+      li = el('li', 'item');
+      li.dataset.k = k;
+      li.append(thumb(tr.thumbnail));
+      const tx = el('div', 't');
+      tx.append(el('b', '', tr.title), el('span', '', tr.artist || ''));
+      const acts = el('div', 'acts');
+      const addB = el('button', 'btn sm sugg-add', t('suggAdd'));
+      addB.type = 'button'; addB.dataset.f = 'playlists'; addB.classList.toggle('locked', isLocked('playlists'));
+      addB.addEventListener('click', (e) => { e.stopPropagation(); addSugg(tr, li); });
+      acts.append(iconBtn('playSm', t('playNowTip'), () => addTracks([tr], false, true), 'play'), addB);
+      li.append(tx, el('span', 'd', tr.duration ? fmt(tr.duration) : ''), acts);
+      li.addEventListener('dblclick', () => addTracks([tr], false, true));
+    }
+    if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null);
+  });
+  const empty = $('plSuggEmpty');
+  empty.hidden = rows.length > 0;
+  empty.textContent = t(sugg.loading ? 'suggLoading' : 'suggNone');
+}
+async function addSugg(tr, li) {
+  if (isLocked('playlists')) return toast(t('lockedMe'), true);
+  const pid = openPl?.id;
+  if (!pid) return;
+  const k = vidKey(tr.url);
+  li.classList.add('sugg-out');
+  try {
+    const { id, ...track } = tr;
+    const r = await api(`/api/playlists/${pid}/tracks`, { method: 'POST', body: { tracks: [track] } });
+    pls = r.playlists;
+    if (openPl?.id === pid) { openPl = r.playlist; renderPlDetail(); }
+    sugg.pool = sugg.pool.filter((x) => vidKey(x.url) !== k);
+    setTimeout(renderSugg, 160);
+    if (sugg.pool.length < SUGG_SHOW / 2 && !sugg.loading) loadSugg({ more: true });
+  } catch (e) {
+    li.classList.remove('sugg-out');
+    toast(e.message, true);
+  }
 }
 async function playPl(id, opts) {
   try {
@@ -1516,6 +1599,7 @@ $('plRename').innerHTML = svg('edit');
 $('plDelete').innerHTML = svg('trash');
 $('plBack').onclick = () => { openPl = null; $('plDetail').hidden = true; $('plIndex').hidden = false; renderPlIndex(); };
 $('plPlay').onclick = () => openPl && playPl(openPl.id, { replace: true });
+$('plSuggMore').onclick = () => loadSugg();
 $('plShuffle').onclick = () => openPl && playPl(openPl.id, { replace: true, shuffle: true });
 $('plQueue').onclick = () => openPl && playPl(openPl.id, {});
 $('plDelete').onclick = () => openPl && deletePl({ id: openPl.id, name: openPl.name });

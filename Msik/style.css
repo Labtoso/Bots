@@ -317,6 +317,14 @@ img.yt43 { transform: scale(1.34); }
 .pl-head { display: flex; align-items: center; gap: 6px; margin: 2px 0 10px; }
 .pl-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pl-title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.pl-sugg { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pl-sugg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+#plSuggList .item .acts { opacity: 1; width: auto; gap: 6px; align-items: center; }
+#plSuggList .item { grid-template-columns: 44px minmax(0, 1fr) auto auto; transition: opacity .16s ease, transform .16s ease; }
+#plSuggList .item.sugg-out { opacity: 0; transform: translateX(6px); pointer-events: none; }
+.sugg-add { cursor: pointer; white-space: nowrap; }
+.sugg-add.locked { opacity: .4; }
+#plSuggEmpty { padding: 10px 2px; }
 .pop {
   position: fixed; z-index: 60; min-width: 200px; max-width: 280px; max-height: 300px; overflow: auto;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card); padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.45);
@@ -506,3 +514,4 @@ body.standalone .mshell { grid-template-columns: minmax(0, 1fr); }
 .feat-chip:hover { background: var(--hover, rgba(255,255,255,.06)); }
 .feat-chip:active { transform: scale(.96); }
 .feat-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #15130f); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+@media (max-width: 860px) { #plSuggList .item { grid-template-columns: 44px minmax(0, 1fr) auto; } }
