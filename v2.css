@@ -210,3 +210,48 @@ summary::after { transition: transform .25s var(--out); }
 .connect-steps li::before { color: var(--accent-ink); }
 .switch input:checked + .track::after { background: var(--accent-ink) !important; }
 .logo path { fill: var(--accent-ink) !important; }
+
+:root { --r-ctl: 6px; --r-card: 8px; --r-panel: 10px; --shadow: none; }
+html { background: var(--bg) !important; }
+.panel, .card, .stat, .gate .card { background: var(--panel) !important; box-shadow: none !important; }
+.card.sub { background: var(--panel-2) !important; }
+.top { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.server { border-radius: 6px; }
+.btn.primary, .btn.primary:hover { box-shadow: none !important; }
+input:focus, select:focus, textarea:focus { box-shadow: none !important; }
+.snav, nav.side { background: var(--bg) !important; }
+.snav button.on, nav.side button.on { background: var(--hover) !important; }
+.snav button.on::before, nav.side button.on::before { width: 2px; border-radius: 0; animation: none; }
+.snav h4, nav.side h4, .activity-head { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; opacity: 1 !important; }
+.modal-bg { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.modal, .settings-pop, .pop { box-shadow: 0 12px 32px rgba(0, 0, 0, .5) !important; }
+.modal { border-radius: 10px !important; }
+.toast { border-radius: 8px !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .45) !important; }
+.savebar { border-radius: 8px !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.gate > .logo, .gate > img { filter: none; }
+.connect-steps li { border-radius: 6px; background: transparent; }
+.connect-steps li::before { background: none; color: var(--muted) !important; border: 1px solid var(--line-strong); }
+.v2-mark { border-radius: 6px; }
+.tab { border-radius: 6px !important; }
+.chip, .badge, .chips select, .feat-chip { border-radius: 6px !important; }
+
+.stat { border-radius: 8px !important; }
+.stat::after { display: none !important; }
+.mod { border-radius: 8px !important; background: var(--panel-2) !important; transform: none !important; box-shadow: none !important; }
+.mod:hover { border-color: var(--line-strong) !important; }
+.mod .ico { background: none !important; width: 26px !important; height: 26px !important; color: var(--muted) !important; }
+.list-item, .empty { border-radius: 8px !important; }
+
+.ambient { display: none !important; }
+.cover-wrap, .cover-wrap .cover { box-shadow: none !important; }
+.cover, .cover-box { border-radius: 8px !important; }
+.cover.ph { background: var(--panel-2) !important; color: #4a443d !important; }
+.play { box-shadow: none !important; }
+.v2-eq { border-radius: 4px; }
+.stats { gap: 0 !important; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; }
+.stats .stat { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line) !important; }
+.modgrid { gap: 0 28px !important; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important; }
+.mod { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; padding: 12px 6px !important; }
+.mod:hover { background: var(--hover) !important; }
+.mod .badge { border: 0 !important; background: none !important; padding: 0 !important; color: var(--muted); font-size: 12.5px; }
+.mod .badge.on { color: var(--ok, #5fb37a); }
