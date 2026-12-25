@@ -41,11 +41,11 @@ export function createApi(bot) {
     res.end(JSON.stringify(body));
   };
 
-  async function readBody(req) {
+  async function readBody(req, max = 64_000) {
     let data = '';
     for await (const chunk of req) {
       data += chunk;
-      if (data.length > 64_000) throw new Error('Body zu groß');
+      if (data.length > max) throw new Error('Body zu groß');
     }
     return data ? JSON.parse(data) : {};
   }
@@ -201,9 +201,14 @@ export function createApi(bot) {
       }
       if (p === '/api/ctl/profile' && req.method === 'GET') return send(res, 200, await bot.getProfile(guildId));
       if (p === '/api/ctl/profile' && req.method === 'POST') {
-        const b = await readBody(req);
-        try { return send(res, 200, await bot.setProfile(guildId, { name: b.name, avatar: b.avatar, nick: b.nick })); } catch (e) {
+        const b = await readBody(req, 24_000_000);
+        try {
+          return send(res, 200, await bot.setProfile(guildId, {
+            name: b.name, avatar: b.avatar, banner: b.banner, nick: b.nick, bio: b.bio, presence: b.presence,
+          }));
+        } catch (e) {
           if (/rate|too fast|changing.*too/i.test(e.message)) return send(res, 429, { error: 'Discord erlaubt nur 2 Namensänderungen pro Stunde. Probier es später nochmal.' });
+          if (/banner/i.test(e.message)) return send(res, 400, { error: 'Discord hat das Banner abgelehnt. Bild zu groß oder falsches Format (PNG, JPG, GIF).' });
           return send(res, 400, { error: e.message });
         }
       }

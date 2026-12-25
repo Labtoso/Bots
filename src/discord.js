@@ -1,5 +1,5 @@
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, Client, EmbedBuilder, Events, GatewayIntentBits,
+  ActionRowBuilder, ActivityType, ButtonBuilder, ButtonStyle, ChannelType, Client, EmbedBuilder, Events, GatewayIntentBits,
   MessageFlags, PermissionFlagsBits, REST, Routes, SlashCommandBuilder,
 } from 'discord.js';
 import { VoiceConnectionStatus, entersState, getVoiceConnection, joinVoiceChannel } from '@discordjs/voice';
@@ -72,6 +72,7 @@ export function createDiscordBot() {
         },
         disconnect: () => leaveVoice(guildId),
       });
+      player.on('update', () => { if (player.current && !player.paused) songGuild = guildId; applyPresence(); });
       player.on('trackStart', (track) => postNowPlaying(guildId, track).catch((e) => log.warn('Jetzt läuft posten:', e.message)));
       players.set(guildId, player);
     }
@@ -91,16 +92,77 @@ export function createDiscordBot() {
   });
   pranks.attach(client);
 
+  const ACTIVITY = {
+    playing: ActivityType.Playing, listening: ActivityType.Listening, watching: ActivityType.Watching,
+    competing: ActivityType.Competing, custom: ActivityType.Custom,
+  };
+  const STATUS = ['online', 'idle', 'dnd', 'invisible'];
+  const presenceCfg = () => ({ status: 'online', type: 'playing', text: '/web', song: false, ...(settings.global().presence || {}) });
+  let songGuild = null;
+  let presenceKey = '';
+  let presenceTimer = null;
+
+  function currentSong() {
+    const ok = (p) => p?.current && !p.paused;
+    if (ok(players.get(songGuild))) return players.get(songGuild).current;
+    for (const p of players.values()) if (ok(p)) return p.current;
+    return null;
+  }
+
+  function applyPresence() {
+    if (presenceTimer) return;
+    presenceTimer = setTimeout(() => {
+      presenceTimer = null;
+      if (!client.user) return;
+      const c = presenceCfg();
+      const song = c.song ? currentSong() : null;
+      let act = null;
+      if (song) act = { type: ActivityType.Listening, name: [song.title, song.artist].filter(Boolean).join(' · ').slice(0, 128) };
+      else if (c.text && c.type === 'custom') act = { type: ActivityType.Custom, name: 'Custom Status', state: c.text.slice(0, 128) };
+      else if (c.text) act = { type: ACTIVITY[c.type] ?? ActivityType.Playing, name: c.text.slice(0, 128) };
+      const key = JSON.stringify([c.status, act]);
+      if (key === presenceKey) return;
+      presenceKey = key;
+      client.user.setPresence({ status: c.status, activities: act ? [act] : [] });
+    }, 1500);
+  }
+
   async function getProfile(guildId) {
     const g = client.guilds.cache.get(guildId);
-    return { id: client.user.id, name: client.user.username, avatar: client.user.displayAvatarURL({ size: 256, extension: 'png' }), nick: g?.members.me?.nickname || '' };
+    const app = await client.application.fetch().catch(() => client.application);
+    const user = await client.user.fetch(true).catch(() => client.user);
+    return {
+      id: client.user.id, name: client.user.username,
+      avatar: client.user.displayAvatarURL({ size: 256, extension: 'png' }),
+      banner: user.bannerURL?.({ size: 600, extension: 'png' }) || null,
+      nick: g?.members.me?.nickname || '',
+      bio: app?.description || '',
+      presence: presenceCfg(),
+    };
   }
-  async function setProfile(guildId, { name, avatar, nick }) {
+  async function setProfile(guildId, { name, avatar, banner, nick, bio, presence }) {
     if (name && name !== client.user.username) await client.user.setUsername(String(name).slice(0, 32));
     if (avatar) await client.user.setAvatar(String(avatar));
+    if (banner) await client.user.setBanner(String(banner));
+    if (typeof bio === 'string' && bio !== (client.application.description || '')) {
+      await client.application.edit({ description: bio.slice(0, 400) });
+    }
     if (typeof nick === 'string') {
       const g = client.guilds.cache.get(guildId);
       if (g?.members.me && (g.members.me.nickname || '') !== nick.trim()) await g.members.me.setNickname(nick.trim().slice(0, 32) || null);
+    }
+    if (presence && typeof presence === 'object') {
+      const c = presenceCfg();
+      settings.setGlobal({
+        presence: {
+          status: STATUS.includes(presence.status) ? presence.status : c.status,
+          type: presence.type in ACTIVITY ? presence.type : c.type,
+          text: typeof presence.text === 'string' ? presence.text.trim().slice(0, 128) : c.text,
+          song: typeof presence.song === 'boolean' ? presence.song : c.song,
+        },
+      });
+      presenceKey = '';
+      applyPresence();
     }
     return getProfile(guildId);
   }
@@ -201,7 +263,7 @@ export function createDiscordBot() {
     for (const g of c.guilds.cache.values()) await registerWeb(g);
     log.info(`/web registriert auf ${c.guilds.cache.size} Server(n)`);
     log.info(`Einladen: https://discord.com/oauth2/authorize?client_id=${c.user.id}&scope=bot+applications.commands&permissions=${INVITE_PERMISSIONS}`);
-    c.user.setActivity('/web');
+    applyPresence();
     pranks.resume();
     for (const g of c.guilds.cache.values()) {
       if (g.members.me?.voice.channelId && !getVoiceConnection(g.id)) {

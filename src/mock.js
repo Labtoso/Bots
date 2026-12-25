@@ -22,11 +22,19 @@ export function createMockBot() {
   };
   let mem = { list: [] };
   const pranks = createPranks({ client: () => null, log, load: () => mem, save: (d) => { mem = d; }, music: async () => {} });
-  const profile = { id: '1', name: 'Msik Test', avatar: null, nick: '' };
+  const profile = { id: '1', name: 'Msik Test', avatar: null, banner: null, nick: '', bio: '', presence: { status: 'online', type: 'playing', text: '/web', song: false } };
   return {
     getPlayer, pranks,
     getProfile: async () => ({ ...profile }),
-    setProfile: async (gid, b) => { if (b.name) profile.name = b.name; if (typeof b.nick === 'string') profile.nick = b.nick; return { ...profile }; },
+    setProfile: async (gid, b) => {
+      if (b.name) profile.name = b.name;
+      if (typeof b.nick === 'string') profile.nick = b.nick;
+      if (typeof b.bio === 'string') profile.bio = b.bio.slice(0, 400);
+      if (b.avatar) profile.avatar = b.avatar;
+      if (b.banner) profile.banner = b.banner;
+      if (b.presence) profile.presence = { ...profile.presence, ...b.presence };
+      return { ...profile };
+    },
     inviteUrl: () => null,
     activeCount: () => [...players.values()].filter((p) => p.current && !p.paused).length,
     getName: () => 'Msik Test',
