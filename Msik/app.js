@@ -1717,33 +1717,88 @@ function navGo(id) {
 }
 async function renderBotView() {
   const v = $('viewBot');
-  v.innerHTML = `<h1>${L('Bot-Profil', 'Bot profile')}</h1><p class="muted">${L('Name und Bild gelten überall (Discord erlaubt 2 Namensänderungen pro Stunde). Der Spitzname gilt nur auf diesem Server.', 'Name and picture apply everywhere (Discord allows 2 name changes per hour). The nickname is only for this server.')}</p>`;
+  v.innerHTML = `<h1>${L('Bot-Profil', 'Bot profile')}</h1><p class="muted">${L('Alles hier gilt auf allen Servern, nur der Spitzname nicht. Discord erlaubt 2 Namensänderungen pro Stunde.', 'Everything here applies on every server except the nickname. Discord allows 2 name changes per hour.')}</p>`;
   let pr;
   try { pr = await api('/api/ctl/profile'); } catch (e) { v.append(Object.assign(document.createElement('p'), { textContent: e.message })); return; }
-  const f = document.createElement('div');
-  f.className = 'panel prof';
-  f.style.padding = '18px';
-  f.innerHTML = `<div class="row2"><img class="av" alt=""><div style="display:grid;gap:8px"><button class="btn sm" type="button" data-pick>${L('Bild wählen', 'Choose picture')}</button><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden></div></div>
-    <label>${L('Name des Bots', 'Bot name')}<input data-name maxlength="32"></label>
-    <label>${L('Spitzname auf diesem Server (leer = Name)', 'Nickname on this server (empty = name)')}<input data-nick maxlength="32"></label>
-    <div><button class="btn primary" type="button" data-save>${L('Speichern', 'Save')}</button></div>`;
-  v.append(f);
-  const img = f.querySelector('img'); const file = f.querySelector('input[type=file]');
-  img.src = pr.avatar || 'icon.svg';
-  f.querySelector('[data-name]').value = pr.name || '';
-  f.querySelector('[data-nick]').value = pr.nick || '';
-  let avatar = '';
-  f.querySelector('[data-pick]').onclick = () => file.click();
+  const pres = { status: 'online', type: 'playing', text: '', song: false, ...(pr.presence || {}) };
+  const STATUS = [['online', L('Online', 'Online')], ['idle', L('Abwesend', 'Idle')], ['dnd', L('Bitte nicht stören', 'Do not disturb')], ['invisible', L('Unsichtbar', 'Invisible')]];
+  const TYPES = [['playing', L('Spielt', 'Playing')], ['listening', L('Hört', 'Listening to')], ['watching', L('Schaut', 'Watching')], ['competing', L('Tritt an bei', 'Competing in')], ['custom', L('Eigener Status', 'Custom status')]];
+  const wrap = document.createElement('div');
+  wrap.className = 'prof-wrap';
+  wrap.innerHTML = `
+    <div class="prof-card" aria-hidden="true">
+      <div class="pc-banner"></div>
+      <div class="pc-head"><span class="pc-av"><img alt=""><i class="pc-dot"></i></span></div>
+      <div class="pc-body"><b class="pc-name"></b><span class="pc-act"></span><p class="pc-bio"></p></div>
+    </div>
+    <div class="panel prof">
+      <h3>${L('Aussehen', 'Look')}</h3>
+      <div class="row2">
+        <button class="btn sm" type="button" data-pick="avatar">${L('Bild wählen', 'Choose picture')}</button>
+        <button class="btn sm" type="button" data-pick="banner">${L('Banner wählen', 'Choose banner')}</button>
+        <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+      </div>
+      <label>${L('Name des Bots', 'Bot name')}<input data-name maxlength="32"></label>
+      <label>${L('Spitzname auf diesem Server (leer = Name)', 'Nickname on this server (empty = name)')}<input data-nick maxlength="32"></label>
+      <label><span class="lbl-row">${L('Über mich', 'About me')}<small data-count></small></span><textarea data-bio maxlength="400" rows="4"></textarea></label>
+      <h3>${L('Status', 'Status')}</h3>
+      <div class="seg prof-seg" data-status>${STATUS.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
+      <h3>${L('Aktivität', 'Activity')}</h3>
+      <div class="act-row">
+        <label class="select"><select data-type>${TYPES.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
+        <input data-text maxlength="128" placeholder="${L('leer = keine Aktivität', 'empty = no activity')}">
+      </div>
+      <label class="switch"><input type="checkbox" data-song><span class="track"></span><span>${L('Beim Abspielen „Hört …“ mit dem aktuellen Song zeigen', 'While playing, show “Listening to …” with the current song')}</span></label>
+      <div><button class="btn primary" type="button" data-save>${L('Speichern', 'Save')}</button></div>
+    </div>`;
+  v.append(wrap);
+  const q = (sel) => wrap.querySelector(sel);
+  const pick = { avatar: '', banner: '' };
+  let target = 'avatar';
+  q('[data-name]').value = pr.name || '';
+  q('[data-nick]').value = pr.nick || '';
+  q('[data-bio]').value = pr.bio || '';
+  q('[data-type]').value = pres.type;
+  q('[data-text]').value = pres.text || '';
+  q('[data-song]').checked = !!pres.song;
+  const preview = () => {
+    q('.pc-av img').src = pick.avatar || pr.avatar || 'icon.svg';
+    const bn = pick.banner || pr.banner;
+    q('.pc-banner').style.backgroundImage = bn ? `url("${bn}")` : '';
+    q('.pc-name').textContent = q('[data-nick]').value.trim() || q('[data-name]').value.trim() || 'Bot';
+    q('.pc-dot').dataset.s = pres.status;
+    const type = q('[data-type]').value; const text = q('[data-text]').value.trim();
+    const lead = TYPES.find(([k]) => k === type)?.[1];
+    q('.pc-act').textContent = !text ? '' : type === 'custom' ? text : `${lead} ${text}`;
+    const bio = q('[data-bio]').value;
+    q('.pc-bio').textContent = bio;
+    q('[data-count]').textContent = `${bio.length}/400`;
+    wrap.querySelectorAll('[data-status] button').forEach((b) => b.classList.toggle('active', b.dataset.k === pres.status));
+  };
+  wrap.querySelectorAll('[data-status] button').forEach((b) => { b.onclick = () => { pres.status = b.dataset.k; preview(); }; });
+  ['[data-name]', '[data-nick]', '[data-bio]', '[data-text]'].forEach((sel) => q(sel).addEventListener('input', preview));
+  q('[data-type]').onchange = preview;
+  const file = q('input[type=file]');
+  wrap.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => { target = b.dataset.pick; file.value = ''; file.click(); }; });
   file.onchange = () => {
     const x = file.files[0]; if (!x) return;
     if (x.size > 8e6) { toast(L('Bild ist zu groß (max. 8 MB).', 'Picture too big (max 8 MB).'), true); return; }
-    const r = new FileReader(); r.onload = () => { avatar = r.result; img.src = r.result; }; r.readAsDataURL(x);
+    const r = new FileReader(); r.onload = () => { pick[target] = r.result; preview(); }; r.readAsDataURL(x);
   };
-  f.querySelector('[data-save]').onclick = async (e) => {
+  preview();
+  q('[data-save]').onclick = async (e) => {
     e.target.disabled = true;
     try {
-      const out = await api('/api/ctl/profile', { method: 'POST', body: { name: f.querySelector('[data-name]').value.trim(), nick: f.querySelector('[data-nick]').value, avatar: avatar || undefined } });
-      img.src = out.avatar || img.src; avatar = '';
+      pr = await api('/api/ctl/profile', {
+        method: 'POST',
+        body: {
+          name: q('[data-name]').value.trim(), nick: q('[data-nick]').value, bio: q('[data-bio]').value,
+          avatar: pick.avatar || undefined, banner: pick.banner || undefined,
+          presence: { status: pres.status, type: q('[data-type]').value, text: q('[data-text]').value, song: q('[data-song]').checked },
+        },
+      });
+      pick.avatar = ''; pick.banner = '';
+      preview();
       toast(L('Bot-Profil gespeichert', 'Bot profile saved'));
     } catch (er) { toast(er.message, true); }
     e.target.disabled = false;
