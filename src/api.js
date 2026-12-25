@@ -11,6 +11,7 @@ import { isPrankUser } from './pranks.js';
 import { settings } from './settings.js';
 import { playlists } from './playlists.js';
 import { spotifyReady, spotifySearch } from './spotify.js';
+import { suggestFor } from './suggest.js';
 
 export function createApi(bot) {
   const streams = new Map();
@@ -313,6 +314,11 @@ export function createApi(bot) {
     if (p === '/api/playlists' && req.method === 'GET') return send(res, 200, { playlists: playlists.list(guildId) });
     const pm = p.match(/^\/api\/playlists\/([\w-]+)(?:\/(tracks|play)(?:\/([\w-]+))?)?$/);
     if (pm && !pm[2] && req.method === 'GET') return send(res, 200, playlists.get(guildId, pm[1]));
+    const sm = p.match(/^\/api\/playlists\/([\w-]+)\/suggest$/);
+    if (sm && req.method === 'GET') {
+      const round = Math.max(0, Math.min(1000, Number(url.searchParams.get('round')) || 0));
+      return send(res, 200, { suggestions: await suggestFor(playlists.get(guildId, sm[1]), { round }) });
+    }
 
     if (req.method !== 'POST' && req.method !== 'DELETE' && req.method !== 'PATCH') return send(res, 404, { error: 'Nicht gefunden' });
     const body = req.method === 'DELETE' ? {} : await readBody(req);
